@@ -414,7 +414,8 @@
   .news-close:hover{color:var(--ink);}
   .news-try-btn{margin-top:10px;padding:8px 16px;background:transparent;border:1px solid var(--accent);border-radius:4px;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;}
   .news-try-btn:hover{background:var(--accent);color:var(--accent-ink);}
-  #word-display.longtext{white-space:normal;overflow:visible;text-align:left;font-size:clamp(17px,2.7vh,24px);font-weight:600;letter-spacing:0.04em;line-height:2.5;word-break:normal;overflow-wrap:anywhere;line-break:strict;}
+  #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;max-height:30vh;max-height:30dvh;text-align:left;font-size:clamp(17px,2.7vh,24px);font-weight:600;letter-spacing:0.04em;line-height:2.5;word-break:normal;overflow-wrap:anywhere;line-break:strict;}
+  #word-display.longtext{overscroll-behavior:contain;}
   #word-display.longtext ruby{ruby-position:over;}
   #word-display.longtext rt{font-family:inherit;font-size:0.5em;font-weight:500;letter-spacing:0.02em;color:var(--ink-soft);}
   #word-display.longtext.no-furigana rt{display:none;}
@@ -428,8 +429,21 @@
   #longtext-input.shake{animation:shake 0.3s ease;border-color:var(--miss);}
   .result.longtext-result .result-rank-badge,.result.longtext-result .result-high-score,.result.longtext-result .new-record-badge,.result.longtext-result .ranking-submitting-indicator{display:none !important;}
   .input-mode-note{margin:-6px 0 16px;font-size:12px;line-height:1.6;color:var(--ink-soft);}
-  .is-touch #word-display.longtext{white-space:normal;overflow:visible;font-size:clamp(16px,4.6vw,22px);letter-spacing:0.02em;}
-  .is-touch #longtext-input{height:96px;font-size:16px;padding:10px 12px;}
+  .is-touch #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;overscroll-behavior:contain;font-size:clamp(15px,4.2vw,19px);line-height:2.1;letter-spacing:0.02em;max-height:calc(var(--vvh,100dvh) * 0.4);}
+  .is-touch #longtext-input{height:clamp(68px,14vh,96px);font-size:16px;padding:8px 12px;line-height:1.5;}
+  .is-touch .game.longtext .word-frame{margin-bottom:6px;}
+  .is-touch .game.longtext .hud{margin-bottom:4px;}
+  html,body{max-width:100%;overflow-x:hidden;}
+  .mode-btn{min-width:0;white-space:nowrap;}
+  .game.longtext,.game.longtext .word-frame,#word-display.longtext,.input-row{min-width:0;max-width:100%;}
+  #word-display.longtext{overflow-wrap:anywhere;}
+  .news-banner,.longtext-note{overflow-wrap:anywhere;}
+  @media (max-width:420px){
+    .mode-btn{font-size:13px;padding:12px 2px;}
+    .level-btn{padding:10px 2px;}
+    .level-btn .sub{font-size:9px;white-space:nowrap;}
+    .news-banner{padding:12px 36px 12px 12px;}
+  }
   @media (max-height:600px){#longtext-input{height:84px;padding:8px 12px;}}
 </style>
 </head>
@@ -1124,6 +1138,20 @@ function renderLongtextWord(){
     const chars = [...seg.base].map(c => `<span class="char">${escapeHtml(c)}</span>`).join("");
     return seg.ruby ? `<ruby>${chars}<rt>${escapeHtml(seg.ruby)}</rt></ruby>` : chars;
   }).join("");
+  wordDisplayEl.scrollTop = 0;
+}
+
+function scrollLongtextToCursor(){
+  if(wordDisplayEl.scrollHeight <= wordDisplayEl.clientHeight + 1) return;
+  const target = wordDisplayEl.querySelector(".char.current, .char.wrong") || [...wordDisplayEl.querySelectorAll(".char.done")].pop();
+  if(!target){
+    wordDisplayEl.scrollTop = 0;
+    return;
+  }
+  const box = wordDisplayEl.getBoundingClientRect();
+  const rect = target.getBoundingClientRect();
+  const delta = rect.top - box.top - (box.height - rect.height) / 2;
+  wordDisplayEl.scrollTo({ top: wordDisplayEl.scrollTop + delta, behavior: "smooth" });
 }
 
 function describeLongtextMismatch(typed){
@@ -1216,6 +1244,11 @@ const inputRowEl = document.querySelector(".input-row");
 const standardInputEl = document.getElementById("typing-input");
 const longtextInputEl = document.getElementById("longtext-input");
 let inputEl = standardInputEl;
+["wheel", "touchmove"].forEach(type => {
+  wordDisplayEl.addEventListener(type, (e) => {
+    if(currentMode === "longtext") e.preventDefault();
+  }, { passive: false });
+});
 const scoreLabelEl = document.getElementById("score-label");
 const timeLabelEl = document.getElementById("time-label");
 const timerFillEl = document.getElementById("timer-fill");
@@ -2778,6 +2811,7 @@ function updateProgressHighlight(typed){
       stillCorrect = false;
     }
   });
+  if(isLongtext) scrollLongtextToCursor();
 }
 
 function nextWord(){
