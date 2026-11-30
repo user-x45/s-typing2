@@ -414,14 +414,14 @@
   .news-close:hover{color:var(--ink);}
   .news-try-btn{margin-top:10px;padding:8px 16px;background:transparent;border:1px solid var(--accent);border-radius:4px;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;}
   .news-try-btn:hover{background:var(--accent);color:var(--accent-ink);}
-  #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;max-height:30vh;max-height:30dvh;text-align:left;font-size:clamp(17px,2.7vh,24px);font-weight:600;letter-spacing:0.04em;line-height:2.5;word-break:normal;overflow-wrap:anywhere;line-break:strict;}
+  #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;max-height:20vh;max-height:20dvh;text-align:left;font-size:clamp(17px,2.7vh,24px);font-weight:600;letter-spacing:0.04em;line-height:2.5;word-break:normal;overflow-wrap:anywhere;line-break:strict;}
   #word-display.longtext{overscroll-behavior:contain;}
   #word-display.longtext ruby{ruby-position:over;}
   #word-display.longtext rt{font-family:inherit;font-size:0.5em;font-weight:500;letter-spacing:0.02em;color:var(--ink-soft);}
   #word-display.longtext.no-furigana rt{display:none;}
   #word-display.longtext .char{display:inline;}
   #word-display.longtext .char.current{box-shadow:inset 0 -3px 0 var(--accent);}
-  #word-display.longtext .char.wrong{color:var(--miss);text-decoration:underline;}
+  #word-display.longtext .char.wrong{color:var(--ink);text-decoration:underline wavy var(--ink);text-decoration-thickness:2px;text-underline-offset:4px;}
   .game.longtext .word-frame{text-align:left;}
   .game.longtext .timer-track{display:none;}
   #longtext-input{flex:1;min-width:0;width:100%;height:clamp(104px,20vh,170px);padding:12px 16px;font-family:inherit;font-size:clamp(16px,2.6vh,20px);line-height:1.7;font-weight:500;letter-spacing:0.04em;text-align:left;border:1.5px solid var(--ink-soft);border-radius:4px;background:var(--sheet);color:var(--ink);resize:none;transition:border-color 0.15s ease;}
@@ -521,7 +521,7 @@
         <button class="level-btn" data-level="advanced">上級<span class="sub">120文字以上</span></button>
       </div>
 
-      <div class="longtext-note">長文モードには対戦・ランキングはありません。速さよりも正確さを大切に、一文字ずつていねいに入力しましょう。</div>
+      <div class="longtext-note">長文モードには対戦・ランキングはありません。制限時間もないので、速さよりも正確さを大切に、一文字ずつていねいに入力しましょう。終わるときは、プレイ中の右上の「終了」ボタンを押してください（1問以上せいかいしていると結果が表示されます）。</div>
 
       <div class="high-score-label setup-high-score" id="setup-high-score">ハイスコア 0</div>
 
@@ -560,7 +560,7 @@
           <li>制限時間内にできるだけ多く正解を重ねてスコアを競います。</li>
           <li>オンライン対戦では、同じモード・レベルを選んだ相手とマッチングし、リアルタイムでスコアを競います。</li>
           <li>フレンド対戦では、招待コードを使って特定の友達とだけ対戦できます。</li>
-          <li>長文モードでは、上に表示された文章（漢字にはふりがな付き）を下のテキストボックスに入力して、Enterキー（または「決定」ボタン）で回答します。対戦・ランキングはありません。</li>
+          <li>長文モードでは、上に表示された文章（漢字にはふりがな付き）を下のテキストボックスに入力して、Enterキー（または「決定」ボタン）で回答します。制限時間はなく、右上の「終了」ボタンを押すまで続けられます。対戦・ランキングはありません。</li>
         </ul>
 
         <div class="info-title"><i class="fas fa-triangle-exclamation"></i> 注意事項</div>
