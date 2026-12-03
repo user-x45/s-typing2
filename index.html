@@ -298,6 +298,19 @@
   .play-records-empty{font-size:13px;color:var(--ink-soft);padding:20px 0;}
 
   .login-select-desc{font-size:12px;line-height:1.7;color:var(--ink-soft);margin:0 0 16px;}
+  .auth-tabs{display:flex;margin-bottom:16px;border:1px solid var(--rule);border-radius:4px;overflow:hidden;}
+  .auth-tab{flex:1;padding:9px 0;background:transparent;border:none;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;}
+  .auth-tab.active{background:var(--accent);color:var(--accent-ink);}
+  .auth-label{display:block;text-align:left;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+  .auth-box input[type="text"],.auth-box input[type="password"]{width:100%;padding:10px 12px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:16px;color:var(--ink);margin-bottom:6px;}
+  .auth-box input[type="text"]:focus,.auth-box input[type="password"]:focus{outline:none;border-color:var(--accent);}
+  .auth-box input:disabled{opacity:0.6;}
+  .auth-hint{text-align:left;font-size:11px;line-height:1.6;color:var(--ink-soft);margin:0 0 14px;}
+  .auth-show-password{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);margin:0 0 14px;cursor:pointer;}
+  .auth-status{font-size:13px;margin:0 0 12px;color:var(--ink-soft);}
+  .auth-status:empty{display:none;}
+  .auth-status.error{color:var(--miss);}
+  .auth-actions{display:flex;flex-direction:column;align-items:center;gap:10px;}
   .login-provider-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;}
   .login-provider-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 8px;border:1.5px solid transparent;border-radius:4px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;transition:opacity 0.15s ease;}
   .login-provider-btn i{font-size:20px;}
@@ -599,6 +612,8 @@
         <span class="player-name-block"><span class="player-name-label" id="current-player-label"></span><button class="title-chip" id="current-title-btn" aria-label="称号を変更"></button></span>
         <button class="edit-name-btn" id="edit-name-btn" aria-label="名前を変更"><i class="fas fa-pen"></i></button>
       </div>
+      <button class="switch-player-btn" id="login-open-btn"><i class="fas fa-right-to-bracket"></i> ログイン</button>
+      <button class="switch-player-btn hidden" id="logout-btn"><i class="fas fa-right-from-bracket"></i> ログアウト</button>
     </div>
   </div>
 
@@ -932,6 +947,29 @@
       </label>
     </div>
     <button class="input-mode-close-btn" id="input-mode-close-btn">閉じる</button>
+  </div>
+</div>
+
+<div class="input-mode-overlay" id="login-select-overlay">
+  <div class="input-mode-box auth-box">
+    <div class="input-mode-modal-title">ログイン / 新規登録</div>
+    <p class="login-select-desc">メールアドレスは不要です。IDとパスワードだけで登録できます。ログインすると、プレイ記録・ハイスコア・表示設定がアカウントに保存されます。</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="auth-tab-login">ログイン</button>
+      <button type="button" class="auth-tab" id="auth-tab-register">新規登録</button>
+    </div>
+    <label class="auth-label" for="auth-id-field">ID</label>
+    <input type="text" id="auth-id-field" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="例：taro_123">
+    <div class="auth-hint auth-register-only hidden">英語の小文字・数字・_（アンダーバー）で4〜16文字</div>
+    <label class="auth-label" for="auth-password-field">パスワード</label>
+    <input type="password" id="auth-password-field" maxlength="64" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <div class="auth-hint auth-register-only hidden">8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください</div>
+    <label class="auth-show-password"><input type="checkbox" id="auth-show-password"> パスワードを表示する</label>
+    <div class="auth-status" id="auth-status" role="status" aria-live="polite"></div>
+    <div class="auth-actions">
+      <button class="name-input-btn" id="auth-submit-btn">ログイン</button>
+      <button class="input-mode-close-btn" id="login-select-close-btn">閉じる</button>
+    </div>
   </div>
 </div>
 
@@ -1338,15 +1376,40 @@ function renderPlayRecords(records){
   }).join("");
 }
 
+async function fetchAccountPlayRecords(token){
+  try{
+    const res = await fetch(`${RANKING_API_URL}/auth`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "getPlayRecords", token })
+    });
+    const data = await res.json();
+    return Array.isArray(data.playRecords) ? data.playRecords : [];
+  }catch(e){
+    return [];
+  }
+}
+
 async function openPlayRecords(){
   playRecordsOverlayEl.classList.add("visible");
   playRecordsListEl.innerHTML = `<li class="play-records-empty">読み込み中...</li>`;
-  const records = getGuestPlayRecords();
+  const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
+  const records = isLoggedIn ? await fetchAccountPlayRecords(getSessionToken()) : getGuestPlayRecords();
   renderPlayRecords(records);
 }
 
 async function recordPlayResult(mode, level, accuracy, speed, miss, score){
-  addGuestPlayRecord({ mode, level, playedAt: Date.now(), accuracy, speed, miss, score });
+  const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
+  if(isLoggedIn){
+    const token = getSessionToken();
+    await fetchWithRetry(`${RANKING_API_URL}/auth`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "addPlayRecord", token, mode, level, accuracy, speed, miss, score })
+    }, 4);
+  } else {
+    addGuestPlayRecord({ mode, level, playedAt: Date.now(), accuracy, speed, miss, score });
+  }
 }
 
 playRecordsToggleBtnEl.addEventListener("click", () => {
@@ -1483,8 +1546,31 @@ function loadGuestTitles(){
   }
 }
 
-function persistTitleState(){
-  try{ localStorage.setItem(GUEST_TITLES_KEY, JSON.stringify(titleState)); }catch(e){}
+function isLoggedInNow(){
+  return !logoutBtnEl.classList.contains("hidden");
+}
+
+async function persistTitleState(){
+  if(isLoggedInNow()){
+    try{
+      await fetch(`${RANKING_API_URL}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "syncTitles", token: getSessionToken(), ids: titleState.owned, selected: titleState.selected, counts: titleState.counts })
+      });
+    }catch(e){}
+  }else{
+    try{ localStorage.setItem(GUEST_TITLES_KEY, JSON.stringify(titleState)); }catch(e){}
+  }
+}
+
+async function initAccountTitles(serverTitles){
+  if(serverTitles){
+    titleState = normalizeTitleState(serverTitles);
+  }else{
+    titleState = loadGuestTitles();
+    await persistTitleState();
+  }
 }
 
 function getEquippedTitle(){
@@ -1850,10 +1936,21 @@ function takePlayKeyDelta(){
 
 function commitKeyStats(delta){
   if(!delta || Object.keys(delta.k).length === 0) return;
-  try{
-    const stats = normalizeKeyStats(JSON.parse(localStorage.getItem(GUEST_KEY_STATS_KEY) || "null"));
-    localStorage.setItem(GUEST_KEY_STATS_KEY, JSON.stringify(mergeKeyStats(stats, delta)));
-  }catch(e){}
+  if(isLoggedInNow()){
+    try{
+      fetch(`${RANKING_API_URL}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "keyStats", token: getSessionToken(), delta }),
+        keepalive: true
+      }).catch(() => {});
+    }catch(e){}
+  }else{
+    try{
+      const stats = normalizeKeyStats(JSON.parse(localStorage.getItem(GUEST_KEY_STATS_KEY) || "null"));
+      localStorage.setItem(GUEST_KEY_STATS_KEY, JSON.stringify(mergeKeyStats(stats, delta)));
+    }catch(e){}
+  }
 }
 
 function startPlayTracking(){
@@ -1992,12 +2089,25 @@ keystatsBodyEl.addEventListener("click", (e) => {
   detail.textContent = `${key.toUpperCase()}：${entry.n}回中 ${entry.m}回ミス（${Math.round(entry.m / entry.n * 100)}%）${conf ? `・「${conf.typed.toUpperCase()}」と間違えがち` : ""}`;
 });
 
-function openKeyStats(){
+async function openKeyStats(){
   keystatsOverlayEl.classList.add("visible");
+  keystatsBodyEl.innerHTML = `<div class="ks-empty">読み込み中...</div>`;
   let stats = emptyKeyStats();
-  try{
-    stats = normalizeKeyStats(JSON.parse(localStorage.getItem(GUEST_KEY_STATS_KEY) || "null"));
-  }catch(e){}
+  if(isLoggedInNow()){
+    try{
+      const res = await fetch(`${RANKING_API_URL}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "keyStats", token: getSessionToken() })
+      });
+      const data = await res.json();
+      stats = normalizeKeyStats(data.keyStats);
+    }catch(e){}
+  }else{
+    try{
+      stats = normalizeKeyStats(JSON.parse(localStorage.getItem(GUEST_KEY_STATS_KEY) || "null"));
+    }catch(e){}
+  }
   const pending = playKeyDelta;
   if(Object.keys(pending.k).length > 0) stats = mergeKeyStats(stats, JSON.parse(JSON.stringify(pending)));
   renderKeyStats(stats);
@@ -2017,6 +2127,18 @@ const ROMAJI_UPPERCASE_KEY = "romajiUppercase";
 const SHOW_KEYBOARD_KEY = "showKeyboard";
 const GUEST_PLAY_RECORDS_KEY = "guestPlayRecords";
 const PLAY_RECORD_MAX = 20;
+const SESSION_TOKEN_KEY = "sessionToken";
+const logoutBtnEl = document.getElementById("logout-btn");
+const loginOpenBtnEl = document.getElementById("login-open-btn");
+const loginSelectOverlayEl = document.getElementById("login-select-overlay");
+const loginSelectCloseBtnEl = document.getElementById("login-select-close-btn");
+const authTabLoginEl = document.getElementById("auth-tab-login");
+const authTabRegisterEl = document.getElementById("auth-tab-register");
+const authIdFieldEl = document.getElementById("auth-id-field");
+const authPasswordFieldEl = document.getElementById("auth-password-field");
+const authShowPasswordEl = document.getElementById("auth-show-password");
+const authStatusEl = document.getElementById("auth-status");
+const authSubmitBtnEl = document.getElementById("auth-submit-btn");
 const currentPlayerLabelEl = document.getElementById("current-player-label");
 const editNameBtnEl = document.getElementById("edit-name-btn");
 const currentAvatarHolderEl = document.getElementById("current-avatar-holder");
@@ -2046,19 +2168,28 @@ editNameBtnEl.addEventListener("click", () => {
   const prefill = currentPlayerName || "";
   showNameInputModal(async (name) => {
     let data;
+    const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
     try{
+      const body = isLoggedIn
+        ? { action: "setName", token: getSessionToken(), name }
+        : { action: "checkName", name };
       const res = await fetch(`${RANKING_API_URL}/auth`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "checkName", name })
+        body: JSON.stringify(body)
       });
       data = await res.json();
     }catch(e){
       return { ok: false, message: "通信に失敗しました" };
     }
-    if(!data.ok) return { ok: false, message: nameErrorMessage(data, "名前の変更に失敗しました") };
-    currentPlayerName = name;
-    localStorage.setItem(GUEST_NAME_KEY, name);
+    if(isLoggedIn){
+      if(!data.name) return { ok: false, message: nameErrorMessage(data, "名前の変更に失敗しました") };
+      currentPlayerName = data.name;
+    } else {
+      if(!data.ok) return { ok: false, message: nameErrorMessage(data, "名前の変更に失敗しました") };
+      currentPlayerName = name;
+      localStorage.setItem(GUEST_NAME_KEY, name);
+    }
     updatePlayerNameLabel();
     updateSetupHighScore();
     return { ok: true };
@@ -2119,12 +2250,31 @@ function closeAvatarEditor(){
   avatarOverlayEl.classList.remove("visible");
 }
 
-function saveAvatarDraft(){
+async function saveAvatarDraft(){
   if(avatarBusy || !avatarDraft) return;
   const text = avatarToString(avatarDraft);
-  try{ localStorage.setItem(GUEST_AVATAR_KEY, text); }catch(e){}
+  const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
+  setAvatarBusy(true);
+  setAvatarStatus("保存中...", false);
+  if(isLoggedIn){
+    let ok = false;
+    try{
+      ok = await postAvatarToServer(getSessionToken(), text);
+    }catch(e){
+      ok = false;
+    }
+    if(!ok){
+      setAvatarBusy(false);
+      setAvatarStatus("保存に失敗しました", true);
+      return;
+    }
+  } else {
+    try{ localStorage.setItem(GUEST_AVATAR_KEY, text); }catch(e){}
+  }
   currentPlayerAvatar = text;
   updatePlayerNameLabel();
+  setAvatarBusy(false);
+  setAvatarStatus("", false);
   closeAvatarEditor();
 }
 
@@ -2163,6 +2313,19 @@ avatarOverlayEl.addEventListener("click", (e) => {
 
 let currentPlayerName = null;
 let currentPlayerAvatar = avatarToString(DEFAULT_AVATARS[0]);
+let serverHighScores = null;
+
+function getSessionToken(){
+  try{ return localStorage.getItem(SESSION_TOKEN_KEY); }catch(e){ return null; }
+}
+
+function setSessionToken(token){
+  try{ localStorage.setItem(SESSION_TOKEN_KEY, token); }catch(e){}
+}
+
+function clearSessionToken(){
+  try{ localStorage.removeItem(SESSION_TOKEN_KEY); }catch(e){}
+}
 
 function getPlayerName(){
   return currentPlayerName;
@@ -2184,7 +2347,53 @@ function loadGuestAvatar(){
   return parseAvatar(stored) ? stored : null;
 }
 
+async function postAvatarToServer(token, avatar){
+  const res = await fetch(`${RANKING_API_URL}/auth`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "setAvatar", token, avatar })
+  });
+  const data = await res.json();
+  return data && data.ok === true;
+}
+
+async function loadServerHighScores(token){
+  try{
+    const res = await fetch(`${RANKING_API_URL}/auth`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "getHighScores", token })
+    });
+    const data = await res.json();
+    serverHighScores = data.highScores || {};
+  }catch(e){
+    serverHighScores = {};
+  }
+}
+
+async function showLoggedInUi(name, token, inputModeFromAccount, displaySettingsFromAccount, avatarFromAccount, titlesFromAccount){
+  currentPlayerName = name;
+  if(parseAvatar(avatarFromAccount)){
+    currentPlayerAvatar = avatarFromAccount;
+  } else {
+    const guestAvatar = loadGuestAvatar();
+    currentPlayerAvatar = guestAvatar || avatarToString(DEFAULT_AVATARS[0]);
+    if(guestAvatar) postAvatarToServer(token, guestAvatar).catch(() => {});
+  }
+  await loadServerHighScores(token);
+  logoutBtnEl.classList.remove("hidden");
+  await initAccountTitles(titlesFromAccount);
+  updatePlayerNameLabel();
+  updateSetupHighScore();
+  loginOpenBtnEl.classList.add("hidden");
+  applyInputMode(inputModeFromAccount || "realtime");
+  applyDisplaySettings(displaySettingsFromAccount || getGuestDisplaySettings());
+}
+
 function showLoggedOutUi(){
+  serverHighScores = null;
+  loginOpenBtnEl.classList.remove("hidden");
+  logoutBtnEl.classList.add("hidden");
   currentPlayerName = localStorage.getItem(GUEST_NAME_KEY) || "GUEST";
   currentPlayerAvatar = loadGuestAvatar() || avatarToString(DEFAULT_AVATARS[0]);
   titleState = loadGuestTitles();
@@ -2207,9 +2416,209 @@ function hideAppLoadingOverlay(){
   if(appLoadingCount === 0) appLoadingOverlayEl.classList.add("hidden");
 }
 
-window.addEventListener("load", async () => {
+let authMode = "login";
+let authBusy = false;
+
+function setAuthStatus(text, isError){
+  authStatusEl.textContent = text;
+  authStatusEl.classList.toggle("error", Boolean(isError));
+}
+
+function setAuthBusy(busy){
+  authBusy = busy;
+  authSubmitBtnEl.disabled = busy;
+  authIdFieldEl.disabled = busy;
+  authPasswordFieldEl.disabled = busy;
+}
+
+function setAuthMode(mode){
+  authMode = mode;
+  const isRegister = mode === "register";
+  authTabLoginEl.classList.toggle("active", !isRegister);
+  authTabRegisterEl.classList.toggle("active", isRegister);
+  authSubmitBtnEl.textContent = isRegister ? "次へ" : "ログイン";
+  authPasswordFieldEl.autocomplete = isRegister ? "new-password" : "current-password";
+  document.querySelectorAll(".auth-register-only").forEach(el => el.classList.toggle("hidden", !isRegister));
+  setAuthStatus("", false);
+}
+
+function openAuthModal(){
+  authIdFieldEl.value = "";
+  authPasswordFieldEl.value = "";
+  authShowPasswordEl.checked = false;
+  authPasswordFieldEl.type = "password";
+  setAuthBusy(false);
+  setAuthMode("login");
+  loginSelectOverlayEl.classList.add("visible");
+  authIdFieldEl.focus();
+}
+
+function closeAuthModal(){
+  if(authBusy) return;
+  loginSelectOverlayEl.classList.remove("visible");
+  authPasswordFieldEl.value = "";
+}
+
+function isValidUserIdInput(id){
+  return /^[a-z0-9_]{4,16}$/.test(id);
+}
+
+function isValidPasswordInput(password){
+  if(password.length < 8 || password.length > 64) return false;
+  if(!/^[\x21-\x7e]+$/.test(password)) return false;
+  let kinds = 0;
+  if(/[A-Z]/.test(password)) kinds++;
+  if(/[a-z]/.test(password)) kinds++;
+  if(/[0-9]/.test(password)) kinds++;
+  return kinds >= 2;
+}
+
+function authErrorMessage(data, fallback){
+  if(data && data.error === "locked"){
+    const minutes = Math.max(1, Math.ceil((Number(data.retryAfterSeconds) || 0) / 60));
+    return `試行回数が多すぎます。${minutes}分ほど待ってからもう一度お試しください`;
+  }
+  if(data && data.error === "id_taken") return "このIDはすでに使われています";
+  if(data && data.error === "invalid_id") return "IDは英語の小文字・数字・_で4〜16文字にしてください";
+  if(data && data.error === "invalid_password") return "パスワードは8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください";
+  if(data && data.error === "invalid_credentials") return "IDまたはパスワードが違います";
+  return fallback;
+}
+
+async function postAuth(body){
+  const res = await fetch(`${RANKING_API_URL}/auth`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  let data = {};
+  try{ data = await res.json(); }catch(e){}
+  return data;
+}
+
+async function verifySession(){
+  const token = getSessionToken();
+  if(!token){
+    showLoggedOutUi();
+    return;
+  }
+  try{
+    const data = await postAuth({ action: "verify", token });
+    if(data.valid){
+      await showLoggedInUi(data.name, token, data.inputMode, data.displaySettings, data.avatar, data.titles);
+    } else {
+      clearSessionToken();
+      showLoggedOutUi();
+    }
+  }catch(e){
+    showLoggedOutUi();
+  }
+}
+
+async function submitAuth(){
+  if(authBusy) return;
+  const id = authIdFieldEl.value.trim();
+  const password = authPasswordFieldEl.value;
+  if(!isValidUserIdInput(id)){
+    setAuthStatus("IDは英語の小文字・数字・_で4〜16文字にしてください", true);
+    return;
+  }
+  if(authMode === "register"){
+    if(!isValidPasswordInput(password)){
+      setAuthStatus("パスワードは8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください", true);
+      return;
+    }
+  } else if(password.length === 0){
+    setAuthStatus("パスワードを入力してください", true);
+    return;
+  }
+  setAuthBusy(true);
+  setAuthStatus(authMode === "register" ? "確認中..." : "ログイン中...", false);
+  let data;
+  try{
+    data = await postAuth({ action: authMode === "register" ? "idRegisterStart" : "idLogin", id, password });
+  }catch(e){
+    setAuthBusy(false);
+    setAuthStatus("通信に失敗しました", true);
+    return;
+  }
+  if(authMode === "register"){
+    if(!data.pendingToken){
+      setAuthBusy(false);
+      setAuthStatus(authErrorMessage(data, "登録に失敗しました"), true);
+      return;
+    }
+    setAuthBusy(false);
+    loginSelectOverlayEl.classList.remove("visible");
+    authPasswordFieldEl.value = "";
+    showNameInputModal(async (name) => {
+      let regData;
+      try{
+        regData = await postAuth({ action: "register", pendingToken: data.pendingToken, name });
+      }catch(e){
+        return { ok: false, message: "通信に失敗しました" };
+      }
+      if(!regData.token){
+        return { ok: false, message: authErrorMessage(regData, nameErrorMessage(regData, "登録に失敗しました")) };
+      }
+      return {
+        ok: true,
+        after: async () => {
+          setSessionToken(regData.token);
+          await showLoggedInUi(regData.name, regData.token, regData.inputMode, regData.displaySettings, regData.avatar, regData.titles);
+        }
+      };
+    }, "");
+    return;
+  }
+  if(!data.token){
+    setAuthBusy(false);
+    setAuthStatus(authErrorMessage(data, "ログインに失敗しました"), true);
+    return;
+  }
+  setSessionToken(data.token);
+  setAuthBusy(false);
+  loginSelectOverlayEl.classList.remove("visible");
+  authPasswordFieldEl.value = "";
+  await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings, data.avatar, data.titles);
+}
+
+loginOpenBtnEl.addEventListener("click", openAuthModal);
+loginSelectCloseBtnEl.addEventListener("click", closeAuthModal);
+authTabLoginEl.addEventListener("click", () => { if(!authBusy) setAuthMode("login"); });
+authTabRegisterEl.addEventListener("click", () => { if(!authBusy) setAuthMode("register"); });
+authSubmitBtnEl.addEventListener("click", submitAuth);
+authShowPasswordEl.addEventListener("change", () => {
+  authPasswordFieldEl.type = authShowPasswordEl.checked ? "text" : "password";
+});
+[authIdFieldEl, authPasswordFieldEl].forEach(el => {
+  el.addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){
+      e.preventDefault();
+      submitAuth();
+    }
+  });
+  el.addEventListener("input", () => {
+    if(authStatusEl.classList.contains("error")) setAuthStatus("", false);
+  });
+});
+
+logoutBtnEl.addEventListener("click", () => {
+  const token = getSessionToken();
+  clearSessionToken();
   showLoggedOutUi();
-  Promise.all([initialRankingLoadPromise]).finally(hideAppLoadingOverlay);
+  if(token){
+    fetch(`${RANKING_API_URL}/auth`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "logout", token })
+    }).catch(() => {});
+  }
+});
+
+window.addEventListener("load", async () => {
+  const sessionLoadPromise = currentPlayerName ? Promise.resolve() : verifySession();
+  Promise.all([initialRankingLoadPromise, sessionLoadPromise]).finally(hideAppLoadingOverlay);
 });
 
 
@@ -2687,12 +3096,27 @@ function getHighScoreKey(mode, level){
 
 function getHighScore(mode, level){
   const key = getHighScoreKey(mode, level);
+  if(serverHighScores){
+    return serverHighScores[key] || 0;
+  }
   const value = localStorage.getItem(key);
   return value ? parseInt(value, 10) : 0;
 }
 
 function setHighScore(mode, level, newScore){
   const key = getHighScoreKey(mode, level);
+  if(serverHighScores){
+    serverHighScores[key] = newScore;
+    const token = getSessionToken();
+    if(token){
+      fetch(`${RANKING_API_URL}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "setHighScore", token, mode, level, score: newScore })
+      }).catch(() => {});
+    }
+    return;
+  }
   localStorage.setItem(key, String(newScore));
 }
 
@@ -2876,6 +3300,11 @@ async function checkRankQualifies(score, mode, level){
     getRankingPeriods().map(period => periodRankQualifies(score, mode, level, period))
   );
   return results.some(Boolean);
+}
+
+function showRankingError(){
+  resultRankBadgeEl.textContent = "通信の都合でランキングに登録できませんでした";
+  resultRankBadgeEl.classList.add("visible");
 }
 
 async function handleRankingSubmission(mode, level, score, stats){
@@ -3898,7 +4327,17 @@ function saveGuestDisplaySettings(){
 }
 
 function handleDisplaySettingChange(){
-  saveGuestDisplaySettings();
+  const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
+  if(isLoggedIn){
+    const token = getSessionToken();
+    fetch(`${RANKING_API_URL}/auth`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "setDisplaySettings", token, showRomaji, showHiragana, romajiUppercase, showKeyboard })
+    }).catch(() => {});
+  } else {
+    saveGuestDisplaySettings();
+  }
 }
 
 if(showRomajiCheckEl){
@@ -3966,7 +4405,17 @@ document.querySelectorAll(".input-mode-btn").forEach(btn => {
     if(currentMode === "longtext") return;
     const selectedMode = btn.dataset.inputMode;
     applyInputMode(selectedMode);
-    localStorage.setItem(GUEST_INPUT_MODE_KEY, selectedMode);
+    const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
+    if(isLoggedIn){
+      const token = getSessionToken();
+      fetch(`${RANKING_API_URL}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "setInputMode", token, inputMode: selectedMode })
+      }).catch(() => {});
+    } else {
+      localStorage.setItem(GUEST_INPUT_MODE_KEY, selectedMode);
+    }
   });
 });
 
