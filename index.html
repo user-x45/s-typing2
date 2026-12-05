@@ -311,6 +311,26 @@
   .auth-status:empty{display:none;}
   .auth-status.error{color:var(--miss);}
   .auth-actions{display:flex;flex-direction:column;align-items:center;gap:10px;}
+  html.auth-open,html.auth-open body{overflow:hidden;}
+  .input-mode-overlay.auth-overlay{overflow:hidden;overscroll-behavior:contain;padding:12px;}
+  .auth-box{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 24px);max-height:calc(var(--vvh,100dvh) - 24px);padding:clamp(12px,2.8vh,26px) 22px;}
+  .auth-box .input-mode-modal-title{flex-shrink:0;margin-bottom:clamp(6px,1.5vh,16px);}
+  .auth-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -8px;padding:0 8px;}
+  .auth-box .login-select-desc{margin-bottom:clamp(6px,1.5vh,16px);}
+  .auth-box .auth-tabs{margin-bottom:clamp(8px,1.8vh,16px);}
+  .auth-box .auth-label{margin-bottom:clamp(3px,0.6vh,6px);}
+  .auth-box input[type="text"],.auth-box input[type="password"]{padding:clamp(7px,1.3vh,10px) 12px;margin-bottom:clamp(4px,0.8vh,6px);}
+  .auth-box .auth-hint{margin-bottom:clamp(6px,1.2vh,14px);}
+  .auth-box .auth-show-password{margin-bottom:clamp(6px,1.2vh,14px);}
+  .auth-box .auth-status{margin-bottom:clamp(6px,1.2vh,12px);}
+  .auth-box .auth-actions{flex-shrink:0;margin-top:clamp(4px,1vh,10px);gap:clamp(6px,1.2vh,10px);}
+  @media (max-height:640px){
+    .auth-box .login-select-desc{display:none;}
+  }
+  @media (max-height:520px){
+    .auth-box .auth-actions{flex-direction:row;justify-content:center;flex-wrap:wrap;}
+    .auth-box .auth-hint{font-size:10px;line-height:1.4;}
+  }
   .login-provider-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;}
   .login-provider-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 8px;border:1.5px solid transparent;border-radius:4px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;transition:opacity 0.15s ease;}
   .login-provider-btn i{font-size:20px;}
@@ -950,9 +970,10 @@
   </div>
 </div>
 
-<div class="input-mode-overlay" id="login-select-overlay">
+<div class="input-mode-overlay auth-overlay" id="login-select-overlay">
   <div class="input-mode-box auth-box">
     <div class="input-mode-modal-title">ログイン / 新規登録</div>
+    <div class="auth-scroll">
     <p class="login-select-desc">メールアドレスは不要です。IDとパスワードだけで登録できます。ログインすると、プレイ記録・ハイスコア・表示設定がアカウントに保存されます。</p>
     <div class="auth-tabs">
       <button type="button" class="auth-tab active" id="auth-tab-login">ログイン</button>
@@ -966,6 +987,7 @@
     <div class="auth-hint auth-register-only hidden">8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください</div>
     <label class="auth-show-password"><input type="checkbox" id="auth-show-password"> パスワードを表示する</label>
     <div class="auth-status" id="auth-status" role="status" aria-live="polite"></div>
+    </div>
     <div class="auth-actions">
       <button class="name-input-btn" id="auth-submit-btn">ログイン</button>
       <button class="input-mode-close-btn" id="login-select-close-btn">閉じる</button>
@@ -2442,6 +2464,11 @@ function setAuthMode(mode){
   setAuthStatus("", false);
 }
 
+function setAuthOverlayVisible(visible){
+  loginSelectOverlayEl.classList.toggle("visible", visible);
+  document.documentElement.classList.toggle("auth-open", visible);
+}
+
 function openAuthModal(){
   authIdFieldEl.value = "";
   authPasswordFieldEl.value = "";
@@ -2449,13 +2476,13 @@ function openAuthModal(){
   authPasswordFieldEl.type = "password";
   setAuthBusy(false);
   setAuthMode("login");
-  loginSelectOverlayEl.classList.add("visible");
+  setAuthOverlayVisible(true);
   authIdFieldEl.focus();
 }
 
 function closeAuthModal(){
   if(authBusy) return;
-  loginSelectOverlayEl.classList.remove("visible");
+  setAuthOverlayVisible(false);
   authPasswordFieldEl.value = "";
 }
 
@@ -2549,7 +2576,7 @@ async function submitAuth(){
       return;
     }
     setAuthBusy(false);
-    loginSelectOverlayEl.classList.remove("visible");
+    setAuthOverlayVisible(false);
     authPasswordFieldEl.value = "";
     showNameInputModal(async (name) => {
       let regData;
@@ -2578,7 +2605,7 @@ async function submitAuth(){
   }
   setSessionToken(data.token);
   setAuthBusy(false);
-  loginSelectOverlayEl.classList.remove("visible");
+  setAuthOverlayVisible(false);
   authPasswordFieldEl.value = "";
   await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings, data.avatar, data.titles);
 }
