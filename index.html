@@ -311,12 +311,6 @@
   .auth-status:empty{display:none;}
   .auth-status.error{color:var(--miss);}
   .auth-actions{display:flex;flex-direction:column;align-items:center;gap:10px;}
-  .auth-passkey-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 24px;background:transparent;color:var(--accent);border:1.5px solid var(--accent);border-radius:4px;font-size:14px;font-weight:700;cursor:pointer;}
-  .auth-passkey-btn:disabled{opacity:0.6;cursor:default;}
-  .passkey-list{list-style:none;margin:0 0 14px;padding:0;text-align:left;}
-  .passkey-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px;color:var(--ink);}
-  .passkey-item small{display:block;font-size:11px;color:var(--ink-soft);}
-  .passkey-delete-btn{flex-shrink:0;background:none;border:1px solid var(--rule);border-radius:4px;color:var(--miss);font-size:12px;font-weight:700;padding:4px 10px;cursor:pointer;}
   .login-provider-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;}
   .login-provider-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 8px;border:1.5px solid transparent;border-radius:4px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;transition:opacity 0.15s ease;}
   .login-provider-btn i{font-size:20px;}
@@ -619,7 +613,6 @@
         <button class="edit-name-btn" id="edit-name-btn" aria-label="名前を変更"><i class="fas fa-pen"></i></button>
       </div>
       <button class="switch-player-btn" id="login-open-btn"><i class="fas fa-right-to-bracket"></i> ログイン</button>
-      <button class="switch-player-btn hidden" id="passkey-manage-btn"><i class="fas fa-fingerprint"></i> パスキー</button>
       <button class="switch-player-btn hidden" id="logout-btn"><i class="fas fa-right-from-bracket"></i> ログアウト</button>
     </div>
   </div>
@@ -975,21 +968,7 @@
     <div class="auth-status" id="auth-status" role="status" aria-live="polite"></div>
     <div class="auth-actions">
       <button class="name-input-btn" id="auth-submit-btn">ログイン</button>
-      <button class="auth-passkey-btn hidden" id="auth-passkey-btn"><i class="fas fa-fingerprint"></i> パスキーでログイン</button>
       <button class="input-mode-close-btn" id="login-select-close-btn">閉じる</button>
-    </div>
-  </div>
-</div>
-
-<div class="input-mode-overlay" id="passkey-overlay">
-  <div class="input-mode-box auth-box">
-    <div class="input-mode-modal-title">パスキー</div>
-    <p class="login-select-desc">パスキーを登録すると、指紋・顔認証・画面ロックでIDとパスワードなしでログインできます。（最大5件）</p>
-    <ul class="passkey-list" id="passkey-list"></ul>
-    <div class="auth-status" id="passkey-status" role="status" aria-live="polite"></div>
-    <div class="auth-actions">
-      <button class="name-input-btn" id="passkey-add-btn">このデバイスで登録</button>
-      <button class="input-mode-close-btn" id="passkey-close-btn">閉じる</button>
     </div>
   </div>
 </div>
@@ -2160,13 +2139,6 @@ const authPasswordFieldEl = document.getElementById("auth-password-field");
 const authShowPasswordEl = document.getElementById("auth-show-password");
 const authStatusEl = document.getElementById("auth-status");
 const authSubmitBtnEl = document.getElementById("auth-submit-btn");
-const authPasskeyBtnEl = document.getElementById("auth-passkey-btn");
-const passkeyManageBtnEl = document.getElementById("passkey-manage-btn");
-const passkeyOverlayEl = document.getElementById("passkey-overlay");
-const passkeyListEl = document.getElementById("passkey-list");
-const passkeyStatusEl = document.getElementById("passkey-status");
-const passkeyAddBtnEl = document.getElementById("passkey-add-btn");
-const passkeyCloseBtnEl = document.getElementById("passkey-close-btn");
 const currentPlayerLabelEl = document.getElementById("current-player-label");
 const editNameBtnEl = document.getElementById("edit-name-btn");
 const currentAvatarHolderEl = document.getElementById("current-avatar-holder");
@@ -2414,7 +2386,6 @@ async function showLoggedInUi(name, token, inputModeFromAccount, displaySettings
   updatePlayerNameLabel();
   updateSetupHighScore();
   loginOpenBtnEl.classList.add("hidden");
-  passkeyManageBtnEl.classList.remove("hidden");
   applyInputMode(inputModeFromAccount || "realtime");
   applyDisplaySettings(displaySettingsFromAccount || getGuestDisplaySettings());
 }
@@ -2423,7 +2394,6 @@ function showLoggedOutUi(){
   serverHighScores = null;
   loginOpenBtnEl.classList.remove("hidden");
   logoutBtnEl.classList.add("hidden");
-  passkeyManageBtnEl.classList.add("hidden");
   currentPlayerName = localStorage.getItem(GUEST_NAME_KEY) || "GUEST";
   currentPlayerAvatar = loadGuestAvatar() || avatarToString(DEFAULT_AVATARS[0]);
   titleState = loadGuestTitles();
@@ -2446,35 +2416,6 @@ function hideAppLoadingOverlay(){
   if(appLoadingCount === 0) appLoadingOverlayEl.classList.add("hidden");
 }
 
-const passkeySupported = Boolean(window.PublicKeyCredential && navigator.credentials);
-
-function bufferToB64url(buffer){
-  const bytes = new Uint8Array(buffer);
-  let bin = "";
-  for(let i = 0; i < bytes.length; i++){
-    bin += String.fromCharCode(bytes[i]);
-  }
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function b64urlToBuffer(str){
-  const s = String(str).replace(/-/g, "+").replace(/_/g, "/");
-  const bin = atob(s + "=".repeat((4 - (s.length % 4)) % 4));
-  const out = new Uint8Array(bin.length);
-  for(let i = 0; i < bin.length; i++){
-    out[i] = bin.charCodeAt(i);
-  }
-  return out.buffer;
-}
-
-function passkeyErrorMessage(data, fallback){
-  if(data && data.error === "locked") return authErrorMessage(data, fallback);
-  if(data && data.error === "passkey_origin_not_allowed") return "このサイトのアドレスではパスキーを使えません";
-  if(data && data.error === "too_many_passkeys") return "登録できるパスキーは5件までです";
-  if(data && data.error === "unauthorized") return "ログインの有効期限が切れました。もう一度ログインしてください";
-  return fallback;
-}
-
 let authMode = "login";
 let authBusy = false;
 
@@ -2488,7 +2429,6 @@ function setAuthBusy(busy){
   authSubmitBtnEl.disabled = busy;
   authIdFieldEl.disabled = busy;
   authPasswordFieldEl.disabled = busy;
-  authPasskeyBtnEl.disabled = busy;
 }
 
 function setAuthMode(mode){
@@ -2499,7 +2439,6 @@ function setAuthMode(mode){
   authSubmitBtnEl.textContent = isRegister ? "次へ" : "ログイン";
   authPasswordFieldEl.autocomplete = isRegister ? "new-password" : "current-password";
   document.querySelectorAll(".auth-register-only").forEach(el => el.classList.toggle("hidden", !isRegister));
-  authPasskeyBtnEl.classList.toggle("hidden", isRegister || !passkeySupported);
   setAuthStatus("", false);
 }
 
@@ -2643,157 +2582,6 @@ async function submitAuth(){
   authPasswordFieldEl.value = "";
   await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings, data.avatar, data.titles);
 }
-
-async function loginWithPasskey(){
-  if(authBusy) return;
-  setAuthBusy(true);
-  setAuthStatus("パスキーを確認中...", false);
-  const failMessage = "パスキーでログインできませんでした";
-  try{
-    const opts = await postAuth({ action: "passkeyLoginOptions" });
-    if(!opts.challenge){
-      setAuthBusy(false);
-      setAuthStatus(passkeyErrorMessage(opts, failMessage), true);
-      return;
-    }
-    const assertion = await navigator.credentials.get({
-      publicKey: { challenge: b64urlToBuffer(opts.challenge), rpId: opts.rpId, userVerification: "preferred", timeout: 60000 }
-    });
-    if(!assertion){
-      setAuthBusy(false);
-      setAuthStatus(failMessage, true);
-      return;
-    }
-    const data = await postAuth({
-      action: "passkeyLogin",
-      credential: {
-        id: assertion.id,
-        response: {
-          clientDataJSON: bufferToB64url(assertion.response.clientDataJSON),
-          authenticatorData: bufferToB64url(assertion.response.authenticatorData),
-          signature: bufferToB64url(assertion.response.signature)
-        }
-      }
-    });
-    if(!data.token){
-      setAuthBusy(false);
-      setAuthStatus(passkeyErrorMessage(data, failMessage), true);
-      return;
-    }
-    setSessionToken(data.token);
-    setAuthBusy(false);
-    loginSelectOverlayEl.classList.remove("visible");
-    authPasswordFieldEl.value = "";
-    await showLoggedInUi(data.name, data.token, data.inputMode, data.displaySettings, data.avatar, data.titles);
-  }catch(e){
-    setAuthBusy(false);
-    setAuthStatus(e && e.name === "NotAllowedError" ? "キャンセルされました" : failMessage, true);
-  }
-}
-
-function setPasskeyStatus(text, isError){
-  passkeyStatusEl.textContent = text;
-  passkeyStatusEl.classList.toggle("error", Boolean(isError));
-}
-
-async function refreshPasskeyList(){
-  passkeyListEl.innerHTML = `<li class="passkey-item">読み込み中...</li>`;
-  let data = {};
-  try{
-    data = await postAuth({ action: "passkeyList", token: getSessionToken() });
-  }catch(e){}
-  const list = Array.isArray(data.passkeys) ? data.passkeys : [];
-  if(list.length === 0){
-    passkeyListEl.innerHTML = `<li class="passkey-item">登録されたパスキーはありません</li>`;
-    return;
-  }
-  passkeyListEl.innerHTML = list.map(item => {
-    const created = item.createdAt ? new Date(item.createdAt).toLocaleDateString("ja-JP") : "-";
-    return `<li class="passkey-item"><span>${escapeHtml(item.label)}<small>登録日：${escapeHtml(created)}</small></span><button type="button" class="passkey-delete-btn" data-id="${escapeHtml(item.id)}">削除</button></li>`;
-  }).join("");
-}
-
-let passkeyBusy = false;
-
-async function registerPasskey(){
-  if(passkeyBusy) return;
-  passkeyBusy = true;
-  passkeyAddBtnEl.disabled = true;
-  setPasskeyStatus("パスキーを登録中...", false);
-  const failMessage = "パスキーの登録に失敗しました";
-  try{
-    const token = getSessionToken();
-    const opts = await postAuth({ action: "passkeyRegisterOptions", token });
-    if(!opts.publicKey){
-      setPasskeyStatus(passkeyErrorMessage(opts, failMessage), true);
-      return;
-    }
-    const pk = opts.publicKey;
-    const cred = await navigator.credentials.create({
-      publicKey: {
-        ...pk,
-        challenge: b64urlToBuffer(pk.challenge),
-        user: { ...pk.user, id: b64urlToBuffer(pk.user.id) },
-        excludeCredentials: (pk.excludeCredentials || []).map(c => ({ type: c.type, id: b64urlToBuffer(c.id) }))
-      }
-    });
-    if(!cred){
-      setPasskeyStatus(failMessage, true);
-      return;
-    }
-    const data = await postAuth({
-      action: "passkeyRegister",
-      token,
-      credential: {
-        id: cred.id,
-        response: {
-          clientDataJSON: bufferToB64url(cred.response.clientDataJSON),
-          attestationObject: bufferToB64url(cred.response.attestationObject)
-        }
-      }
-    });
-    if(!data.ok){
-      setPasskeyStatus(passkeyErrorMessage(data, failMessage), true);
-      return;
-    }
-    setPasskeyStatus("パスキーを登録しました", false);
-    await refreshPasskeyList();
-  }catch(e){
-    setPasskeyStatus(e && e.name === "NotAllowedError" ? "キャンセルされました" : (e && e.name === "InvalidStateError" ? "このデバイスはすでに登録されています" : failMessage), true);
-  }finally{
-    passkeyBusy = false;
-    passkeyAddBtnEl.disabled = false;
-  }
-}
-
-passkeyManageBtnEl.addEventListener("click", () => {
-  setPasskeyStatus("", false);
-  passkeyAddBtnEl.classList.toggle("hidden", !passkeySupported);
-  if(!passkeySupported) setPasskeyStatus("このブラウザはパスキーに対応していません", true);
-  passkeyOverlayEl.classList.add("visible");
-  refreshPasskeyList();
-});
-passkeyCloseBtnEl.addEventListener("click", () => {
-  if(!passkeyBusy) passkeyOverlayEl.classList.remove("visible");
-});
-passkeyAddBtnEl.addEventListener("click", registerPasskey);
-passkeyListEl.addEventListener("click", async (e) => {
-  const btn = e.target.closest(".passkey-delete-btn");
-  if(!btn) return;
-  if(btn.dataset.confirm !== "1"){
-    btn.dataset.confirm = "1";
-    btn.textContent = "本当に削除";
-    return;
-  }
-  btn.disabled = true;
-  let data = {};
-  try{
-    data = await postAuth({ action: "passkeyDelete", token: getSessionToken(), id: btn.dataset.id });
-  }catch(err){}
-  setPasskeyStatus(data.ok ? "削除しました" : "削除に失敗しました", !data.ok);
-  await refreshPasskeyList();
-});
-authPasskeyBtnEl.addEventListener("click", loginWithPasskey);
 
 loginOpenBtnEl.addEventListener("click", openAuthModal);
 loginSelectCloseBtnEl.addEventListener("click", closeAuthModal);
