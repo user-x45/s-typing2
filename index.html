@@ -209,6 +209,12 @@
   .romaji-display.uppercase{text-transform:uppercase;}
   .romaji-display.shake{animation:shake 0.3s ease;}
   .rchar{display:inline-block;}
+  #fx-layer{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;}
+  .fx-p{position:absolute;left:0;top:0;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--accent);will-change:transform,opacity;}
+  .fx-p.star{border-radius:1px;width:6px;height:6px;}
+  .fx-p.miss{background:var(--miss);border-radius:1px;width:6px;height:6px;}
+  .fx-ring{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border:2px solid var(--accent);border-radius:50%;will-change:transform,opacity;}
+  .fx-ring.miss{border-color:var(--miss);}
   .rchar.done{color:var(--accent);}
 
   .input-row{display:flex;gap:8px;align-items:stretch;position:relative;}
@@ -475,7 +481,9 @@
   #word-display.longtext rt{font-family:inherit;font-size:0.5em;font-weight:500;letter-spacing:0.02em;color:var(--ink-soft);}
   #word-display.longtext.no-furigana rt{display:none;}
   #word-display.longtext .char{display:inline;}
-  #word-display.longtext .nl-mark{display:inline-block;margin-left:0.25em;font-size:0.7em;font-weight:500;letter-spacing:0;opacity:0.7;user-select:none;-webkit-user-select:none;pointer-events:none;}
+  #word-display.longtext .nl-mark{display:inline-block;margin:0 0.3em 0 0.4em;padding:0 0.4em;font-size:0.75em;font-weight:900;line-height:1.5;letter-spacing:0;color:var(--accent);border:1.5px solid var(--accent);border-radius:4px;vertical-align:0.1em;user-select:none;-webkit-user-select:none;pointer-events:none;}
+  #word-display.longtext .char.nl-mark.done{opacity:0.4;}
+  #word-display.longtext .char.nl-mark.current{background:var(--accent);color:var(--accent-ink);box-shadow:none;}
   #word-display.longtext .char.current{box-shadow:inset 0 -3px 0 var(--accent);}
   #word-display.longtext .char.wrong{color:var(--ink);text-decoration:underline wavy var(--ink);text-decoration-thickness:2px;text-underline-offset:4px;}
   .game.longtext .word-frame{text-align:left;}
@@ -494,6 +502,16 @@
   .result.longtext-result .lt-stats{display:grid;}
   .lt-stats .stat-box{border-left:1px solid var(--rule);}
   .lt-stats .stat-box:first-child{border-left:none;}
+  .lt-stats .exam-only{display:none;}
+  .result.lt-exam .lt-stats .exam-only{display:block;}
+  .result.lt-exam .lt-stats .stat-box:nth-child(4){border-left:none;}
+  .result.lt-exam .lt-stats .stat-box:nth-child(n+4){border-top:1px solid var(--rule);}
+  .lt-grade{display:none;margin:0 0 12px;padding:10px 12px;border:1.5px solid var(--accent);border-radius:6px;font-size:14px;font-weight:700;line-height:1.6;}
+  .result.lt-exam .lt-grade{display:block;}
+  .lt-grade small{display:block;font-size:11px;font-weight:500;color:var(--ink-soft);}
+  .time-limits-label.spaced{margin-top:14px;}
+  .time-limits.exam-on .level-btn[data-limit="0"]{display:none;}
+  .game.longtext.exam .submit-btn{display:none !important;}
   .lt-note{display:none;margin:0 0 22px;font-size:11px;line-height:1.7;color:var(--ink-soft);}
   .result.longtext-result .lt-note{display:block;}
   .input-mode-note{margin:-6px 0 16px;font-size:12px;line-height:1.6;color:var(--ink-soft);}
@@ -708,9 +726,14 @@
           <button class="level-btn" data-limit="300">5分</button>
           <button class="level-btn" data-limit="600">10分</button>
         </div>
+        <div class="time-limits-label spaced">出題形式</div>
+        <div class="time-limit-btns" id="exam-style-btns">
+          <button class="level-btn active" data-exam="1">検定形式</button>
+          <button class="level-btn" data-exam="0">練習（1問ずつ）</button>
+        </div>
       </div>
 
-      <div class="longtext-note">長文モードには対戦・ランキングはありません。制限時間は「なし・3分・5分・10分」から選べます。制限時間なしのときや途中でやめるときは、プレイ中の右上の「終了」ボタンを押してください。</div>
+      <div class="longtext-note">長文モードには対戦・ランキングはありません。<br>「検定形式」では、長い文章を止まらずに入力し、誤字は終了後にまとめて採点します（改行・空白は採点に含みません）。<br>制限時間は3分・5分・10分から選べます。<br>「練習」では1問ずつ確定して正誤を判定し、制限時間「なし」も選べます。<br>制限時間なしのときや途中でやめるときは、プレイ中の右上の「終了」ボタンを押してください。</div>
 
       <div class="high-score-label setup-high-score" id="setup-high-score">ハイスコア 0</div>
 
@@ -933,9 +956,13 @@
       <div class="title-drop" id="title-drop"></div>
       <div class="lt-stats">
         <div class="stat-box"><div class="stat-value" id="lt-elapsed">0:00</div><div class="stat-label">経過時間</div></div>
+        <div class="stat-box exam-only"><div class="stat-value" id="lt-typed">0</div><div class="stat-label">入力文字数</div></div>
+        <div class="stat-box exam-only"><div class="stat-value" id="lt-errors">0</div><div class="stat-label">誤字数</div></div>
         <div class="stat-box"><div class="stat-value" id="lt-accuracy">0%</div><div class="stat-label">正解率</div></div>
-        <div class="stat-box"><div class="stat-value" id="lt-speed">0</div><div class="stat-label">文字/分</div></div>
+        <div class="stat-box exam-only"><div class="stat-value" id="lt-net">0</div><div class="stat-label">正味文字数</div></div>
+        <div class="stat-box"><div class="stat-value" id="lt-speed">0</div><div class="stat-label" id="lt-speed-label">文字/分</div></div>
       </div>
+      <div class="lt-grade" id="lt-grade"></div>
       <div class="lt-note">正解率＝正しく確定できた回数 ÷ 確定した回数／速度＝正しく入力できた文字数 ÷ 経過時間</div>
       <button class="retry-btn hidden" id="friend-rematch-btn">同じ相手と再戦</button>
       <button class="retry-btn" id="retry-btn">もう一度</button>
@@ -2873,6 +2900,16 @@ let longtextStartedAt = 0;
 let longtextEndedAt = 0;
 let longtextTimeLimit = 0;
 let longtextStats = { ok: 0, ng: 0, chars: 0 };
+let longtextExam = true;
+let longtextExamRun = false;
+let longtextExamResult = null;
+let examCursorIndex = -1;
+let ltLinesCache = null;
+let examRefCache = null;
+const LONGTEXT_EXAM_INITIAL_CHARS = 1200;
+const LONGTEXT_EXAM_APPEND_CHARS = 800;
+const LONGTEXT_EXAM_MARGIN_CHARS = 600;
+const LONGTEXT_GRADES = [[150, "特級"], [120, "1級"], [100, "2級"], [80, "3級"], [60, "4級"], [40, "5級"]];
 
 function parseRubyText(raw){
   const segments = [];
@@ -2895,9 +2932,9 @@ function insertLongtextBreaks(segments){
       out.push(seg);
       return;
     }
-    (seg.base.match(/[^。]*。|[^。]+/g) || []).forEach(part => {
-      out.push({ base: part, ruby: "" });
-      if(part.endsWith("。")) out.push({ base: "\n", ruby: "", nl: true });
+    seg.base.split("\n").forEach((part, i) => {
+      if(i > 0) out.push({ base: "\n", ruby: "", nl: true });
+      if(part !== "") out.push({ base: part, ruby: "" });
     });
   });
   const last = out[out.length - 1];
@@ -2910,6 +2947,8 @@ function isLongtextNewlineExpected(value){
 }
 
 function renderLongtextWord(){
+  ltLinesCache = null;
+  examRefCache = null;
   wordDisplayEl.innerHTML = currentLongtextSegments.map(seg => {
     if(seg.nl) return `<span class="char nl-mark" aria-hidden="true">↵</span><br>`;
     const chars = [...seg.base].map(c => `<span class="char">${escapeHtml(c)}</span>`).join("");
@@ -2917,6 +2956,53 @@ function renderLongtextWord(){
   }).join("");
   wordDisplayEl.scrollTop = 0;
   scrollLongtextToCursor();
+}
+
+function appendExamPassages(minChars){
+  let added = 0;
+  for(let guard = 0; added < minChars && guard < 400; guard++){
+    const segs = insertLongtextBreaks(parseRubyText(pickWord()));
+    if(currentLongtextSegments.length > 0) currentLongtextSegments.push({ base: "\n", ruby: "", nl: true });
+    segs.forEach(seg => {
+      currentLongtextSegments.push(seg);
+      added += seg.base.length;
+    });
+  }
+  currentWord = currentLongtextSegments.map(seg => seg.base).join("");
+}
+
+function extendExamText(){
+  appendExamPassages(LONGTEXT_EXAM_APPEND_CHARS);
+  renderLongtextWord();
+  updateProgressHighlight(inputEl.value);
+}
+
+function alignExamProgress(typed, ref){
+  const wrong = [];
+  const n = typed.length;
+  let p = 0;
+  for(let i = 0; i < n && p < ref.length; i++){
+    const c = typed[i];
+    if(c === ref[p]){
+      p++;
+      continue;
+    }
+    if(c === ref[p + 1] && (i + 1 >= n || typed[i + 1] === ref[p + 2])){
+      wrong.push(p);
+      p += 2;
+      continue;
+    }
+    if(i + 1 < n && typed[i + 1] === ref[p] && (i + 2 >= n || typed[i + 2] === ref[p + 1])){
+      continue;
+    }
+    wrong.push(p);
+    p++;
+  }
+  return { p, wrong };
+}
+
+function isExamBlankChar(el){
+  return el.classList.contains("nl-mark") || el.textContent.trim() === "";
 }
 
 function measureLongtextLines(){
@@ -2943,27 +3029,34 @@ function scrollLongtextToCursor(){
   if(!wordDisplayEl.classList.contains("longtext")) return;
   wordDisplayEl.style.maxHeight = "none";
   wordDisplayEl.style.height = "auto";
-  const lines = measureLongtextLines();
-  if(lines.length <= 2){
+  if(!ltLinesCache) ltLinesCache = measureLongtextLines();
+  const lines = ltLinesCache;
+  const visibleLines = IS_TOUCH_DEVICE ? 3 : 5;
+  if(lines.length <= visibleLines){
     wordDisplayEl.scrollTop = 0;
     return;
   }
   const pad = 4;
   const startOf = (k) => k > 0 ? lines[k - 1].bottom : 0;
   let maxHeight = 0;
-  for(let k = 0; k + 1 < lines.length; k++){
-    maxHeight = Math.max(maxHeight, lines[k + 1].bottom + pad - startOf(k));
+  for(let k = 0; k + visibleLines - 1 < lines.length; k++){
+    maxHeight = Math.max(maxHeight, lines[k + visibleLines - 1].bottom + pad - startOf(k));
   }
   wordDisplayEl.style.height = `${Math.ceil(maxHeight)}px`;
   const chars = wordDisplayEl.querySelectorAll(".char");
-  const target = wordDisplayEl.querySelector(".char.current, .char.wrong") || [...wordDisplayEl.querySelectorAll(".char.done")].pop() || chars[0];
-  let idx = [...chars].indexOf(target);
+  let idx;
+  if(longtextExamRun && examCursorIndex >= 0){
+    idx = Math.min(examCursorIndex, chars.length - 1);
+  }else{
+    const target = wordDisplayEl.querySelector(".char.current, .char.wrong") || [...wordDisplayEl.querySelectorAll(".char.done")].pop() || chars[0];
+    idx = [...chars].indexOf(target);
+  }
   if(idx < 0) idx = 0;
   let cur = 0;
   for(let k = 0; k < lines.length; k++){
     if(lines[k].first <= idx) cur = k;
   }
-  const first = Math.min(Math.max(0, cur - 1), lines.length - 2);
+  const first = Math.min(Math.max(0, cur - 1), lines.length - visibleLines);
   wordDisplayEl.scrollTop = startOf(first);
 }
 
@@ -2982,6 +3075,10 @@ function onModeOrLevelChanged(){
 }
 
 function enterLongtextGame(){
+  longtextExamRun = longtextExam;
+  examCursorIndex = -1;
+  ltLinesCache = null;
+  gameEl.classList.toggle("exam", longtextExamRun);
   inputEl = longtextInputEl;
   standardInputEl.classList.add("hidden");
   longtextInputEl.classList.remove("hidden");
@@ -2996,6 +3093,7 @@ function leaveLongtextGame(){
   standardInputEl.classList.remove("hidden");
   longtextInputEl.classList.add("hidden");
   gameEl.classList.remove("longtext");
+  gameEl.classList.remove("exam");
   wordDisplayEl.classList.remove("longtext");
   wordDisplayEl.style.height = "";
   wordDisplayEl.style.maxHeight = "";
@@ -3014,10 +3112,51 @@ function describeLongtextMismatch(typed){
   return "文字が多すぎます";
 }
 
+function scoreExamText(typedRaw, refRaw){
+  const typed = [...typedRaw.replace(/\s/g, "")];
+  const n = typed.length;
+  if(n === 0) return { typed: 0, errors: 0, net: 0 };
+  const refAll = [...refRaw.replace(/\s/g, "")];
+  const ref = refAll.slice(0, n + 600);
+  const m = ref.length;
+  let prev = new Uint16Array(m + 1);
+  let cur = new Uint16Array(m + 1);
+  for(let j = 0; j <= m; j++) prev[j] = j;
+  for(let i = 1; i <= n; i++){
+    cur[0] = i;
+    const t = typed[i - 1];
+    for(let j = 1; j <= m; j++){
+      const sub = prev[j - 1] + (t === ref[j - 1] ? 0 : 1);
+      const del = prev[j] + 1;
+      const ins = cur[j - 1] + 1;
+      cur[j] = sub < del ? (sub < ins ? sub : ins) : (del < ins ? del : ins);
+    }
+    const swap = prev;
+    prev = cur;
+    cur = swap;
+  }
+  let errors = n;
+  for(let j = 0; j <= m; j++){
+    if(prev[j] < errors) errors = prev[j];
+  }
+  return { typed: n, errors, net: Math.max(0, n - errors) };
+}
+
+function longtextGradeLabel(speed){
+  for(const [min, name] of LONGTEXT_GRADES){
+    if(speed >= min) return `${name}相当`;
+  }
+  return "5級未満";
+}
+
 function finalizeLongtextRun(){
   let end = Date.now();
   if(longtextTimeLimit > 0) end = Math.min(end, longtextStartedAt + longtextTimeLimit * 1000);
   longtextEndedAt = end;
+  if(longtextExamRun){
+    longtextExamResult = scoreExamText(longtextInputEl.value, currentWord);
+    return longtextExamResult.typed > 0;
+  }
   const typed = longtextInputEl.value.trim();
   let prefix = 0;
   while(prefix < typed.length && prefix < currentWord.length && typed[prefix] === currentWord[prefix]) prefix++;
@@ -3029,6 +3168,7 @@ function startLongtextTimer(){
   longtextStartedAt = Date.now();
   longtextEndedAt = longtextStartedAt;
   longtextStats = { ok: 0, ng: 0, chars: 0 };
+  longtextExamResult = null;
   const limitMs = longtextTimeLimit * 1000;
   const render = () => {
     const elapsed = Date.now() - longtextStartedAt;
@@ -3047,7 +3187,32 @@ function startLongtextTimer(){
   timerId = setInterval(render, 250);
 }
 
+function renderLongtextExamResult(){
+  const r = longtextExamResult;
+  const elapsedSec = Math.max(1, Math.round((longtextEndedAt - longtextStartedAt) / 1000));
+  const speed = Math.round((r.net / elapsedSec) * 60);
+  const accuracy = r.typed === 0 ? 0 : Math.round((r.net / r.typed) * 100);
+  const limitLabel = longtextTimeLimit > 0 ? `${longtextTimeLimit / 60}分` : "なし";
+  document.getElementById("lt-elapsed").textContent = formatClock(elapsedSec);
+  document.getElementById("lt-typed").textContent = r.typed;
+  document.getElementById("lt-errors").textContent = r.errors;
+  document.getElementById("lt-accuracy").textContent = `${accuracy}%`;
+  document.getElementById("lt-net").textContent = r.net;
+  document.getElementById("lt-speed").textContent = speed;
+  document.getElementById("lt-speed-label").textContent = "正味 文字/分";
+  const gradeEl = document.getElementById("lt-grade");
+  gradeEl.innerHTML = `判定：${longtextGradeLabel(speed)}<small>正味文字数（入力文字数−誤字数）÷時間で判定します。級の基準はこのサイト独自の目安です。</small>`;
+  resultSubEl.textContent = `長文・${levelLabels[currentLevel]} ／ 検定形式 ／ 制限時間 ${limitLabel}`;
+  updateResultShareLinks(`シンプルタイピングで長文（検定形式）・${levelLabels[currentLevel]}をプレイして、正味${speed}文字/分、誤字${r.errors}でした！`);
+  rollTitleDrop({ mode: "longtext", level: currentLevel, accuracy, speed, miss: r.errors, chars: r.net });
+}
+
 function renderLongtextResult(){
+  if(longtextExamRun && longtextExamResult){
+    renderLongtextExamResult();
+    return;
+  }
+  document.getElementById("lt-speed-label").textContent = "文字/分";
   const st = longtextStats;
   const elapsedSec = Math.max(1, Math.round((longtextEndedAt - longtextStartedAt) / 1000));
   const attempts = st.ok + st.ng;
@@ -3068,9 +3233,12 @@ function renderLongtextResult(){
     longtextTimeLimit = value;
     btns.forEach(b => b.classList.toggle("active", Number(b.dataset.limit) === value));
   };
-  let saved = 0;
-  try{ saved = parseInt(localStorage.getItem("longtextTimeLimit") || "0", 10); }catch(e){}
-  apply([0, 180, 300, 600].includes(saved) ? saved : 0);
+  let saved = 600;
+  try{
+    const raw = localStorage.getItem("longtextTimeLimit");
+    if(raw !== null) saved = parseInt(raw, 10);
+  }catch(e){}
+  apply([0, 180, 300, 600].includes(saved) ? saved : 600);
   btns.forEach(b => {
     b.addEventListener("click", () => {
       apply(Number(b.dataset.limit));
@@ -3079,6 +3247,30 @@ function renderLongtextResult(){
   });
 })();
 
+
+(function initLongtextExamStyle(){
+  const wrap = document.getElementById("exam-style-btns");
+  const btns = [...wrap.querySelectorAll(".level-btn")];
+  const limitWrap = wrap.closest(".time-limits");
+  const apply = (on) => {
+    longtextExam = on;
+    btns.forEach(b => b.classList.toggle("active", (b.dataset.exam === "1") === on));
+    limitWrap.classList.toggle("exam-on", on);
+    if(on && longtextTimeLimit === 0){
+      const defaultBtn = limitWrap.querySelector('#time-limit-btns [data-limit="600"]');
+      if(defaultBtn) defaultBtn.click();
+    }
+  };
+  let saved = true;
+  try{ saved = localStorage.getItem("longtextExam") !== "0"; }catch(e){}
+  apply(saved);
+  btns.forEach(b => {
+    b.addEventListener("click", () => {
+      apply(b.dataset.exam === "1");
+      try{ localStorage.setItem("longtextExam", longtextExam ? "1" : "0"); }catch(e){}
+    });
+  });
+})();
 
 let currentMode = "hiragana";
 let currentLevel = "beginner";
@@ -3104,6 +3296,7 @@ const standardInputEl = document.getElementById("typing-input");
 const longtextInputEl = document.getElementById("longtext-input");
 let inputEl = standardInputEl;
 window.addEventListener("resize", () => {
+  ltLinesCache = null;
   if(currentMode === "longtext" && gameEl.classList.contains("visible")) scrollLongtextToCursor();
 });
 ["wheel", "touchmove"].forEach(type => {
@@ -4838,9 +5031,11 @@ function handleOnlineSubmit(typed){
     ghostRecMiss();
     hintLabelEl.textContent = "まだ違います";
     shakeInput();
+    typeFx("miss");
     playSound(incorrectSoundEl);
     return;
   }
+  typeFx("word");
   onlineScore++;
   ghostRecWord();
   onlineChars += currentWord.length;
@@ -4950,6 +5145,10 @@ function renderWord(){
 }
 
 function resetHintLabel(){
+  if(currentMode === "longtext" && longtextExamRun && inputMode === "textbox"){
+    hintLabelEl.textContent = "止まらずに入力。採点は終了後です";
+    return;
+  }
   if(inputMode === "realtime"){
     hintLabelEl.textContent = IS_TOUCH_DEVICE ? "英字キーボードでローマ字入力" : "ローマ字でタイピングしよう";
   } else {
@@ -5250,6 +5449,80 @@ function completeRealtimeWord(){
   nextWord();
 }
 
+const fxLayerEl = (() => {
+  const el = document.createElement("div");
+  el.id = "fx-layer";
+  el.setAttribute("aria-hidden", "true");
+  document.body.appendChild(el);
+  return el;
+})();
+const fxReduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function fxAnchorPoint(kind){
+  const romajiVisible = romajiDisplayEl && !romajiDisplayEl.classList.contains("hidden") && romajiDisplayEl.offsetParent !== null;
+  if(kind !== "word" && romajiVisible){
+    const box = romajiDisplayEl.getBoundingClientRect();
+    const done = romajiDisplayEl.querySelector(".rchar.done");
+    const cur = romajiDisplayEl.querySelector(".rchar.current");
+    const ref = kind === "miss" ? cur : done;
+    if(ref && ref.textContent){
+      const r = ref.getBoundingClientRect();
+      const x = kind === "miss" ? r.left : r.right;
+      return { x: Math.min(Math.max(x, box.left + 4), box.right - 4), y: box.top + box.height / 2 };
+    }
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  }
+  const wbox = wordDisplayEl.getBoundingClientRect();
+  return { x: wbox.left + wbox.width / 2, y: wbox.top + wbox.height / 2 };
+}
+
+function fxBurst(x, y, count, spread, life, cls, lift){
+  for(let i = 0; i < count; i++){
+    const p = document.createElement("span");
+    p.className = "fx-p " + cls;
+    fxLayerEl.appendChild(p);
+    const angle = Math.random() * Math.PI * 2;
+    const dist = spread * (0.45 + Math.random() * 0.75);
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist - lift;
+    const rot = (Math.random() - 0.5) * 360;
+    const dur = life * (0.75 + Math.random() * 0.5);
+    const anim = p.animate([
+      { transform: `translate(${x}px,${y}px) scale(1) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${x + dx}px,${y + dy + 14}px) scale(0.2) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: dur, easing: "cubic-bezier(0.15,0.7,0.3,1)", fill: "forwards" });
+    anim.onfinish = () => p.remove();
+  }
+}
+
+function fxRing(x, y, size, life, cls){
+  const ring = document.createElement("span");
+  ring.className = "fx-ring" + (cls ? " " + cls : "");
+  fxLayerEl.appendChild(ring);
+  const anim = ring.animate([
+    { transform: `translate(${x}px,${y}px) scale(0.4)`, opacity: 0.9 },
+    { transform: `translate(${x}px,${y}px) scale(${size / 24})`, opacity: 0 }
+  ], { duration: life, easing: "ease-out", fill: "forwards" });
+  anim.onfinish = () => ring.remove();
+}
+
+function typeFx(kind){
+  if(fxReduceMotion.matches) return;
+  if(!gameEl.classList.contains("visible")) return;
+  if(fxLayerEl.childElementCount > 80) return;
+  const pt = fxAnchorPoint(kind);
+  if(kind === "key"){
+    fxBurst(pt.x, pt.y, 5, 34, 420, "", 10);
+  }else if(kind === "word"){
+    fxRing(pt.x, pt.y, 150, 520, "");
+    fxBurst(pt.x, pt.y, 16, 120, 650, "star", 20);
+    fxBurst(pt.x, pt.y, 8, 70, 500, "", 10);
+  }else{
+    fxRing(pt.x, pt.y, 54, 300, "miss");
+    fxBurst(pt.x, pt.y, 6, 30, 360, "miss", 0);
+  }
+}
+
 function handleRealtimeKey(key){
   if(!typingText){
     setupRealtimeWord();
@@ -5272,6 +5545,7 @@ function handleRealtimeKey(key){
     else missCount++;
     hintLabelEl.textContent = "ちがうキーです";
     shakeRomaji();
+    typeFx("miss");
     playSound(incorrectSoundEl);
     if(IS_TOUCH_DEVICE && navigator.vibrate) navigator.vibrate(25);
     return result;
@@ -5283,7 +5557,10 @@ function handleRealtimeKey(key){
   updateSentenceProgressHighlight();
 
   if(result === "complete"){
+    typeFx("word");
     completeRealtimeWord();
+  }else{
+    typeFx("key");
   }
   return result;
 }
@@ -5330,6 +5607,30 @@ function updateProgressHighlight(typed){
   if(inputMode !== "textbox") return;
 
   const isLongtext = currentMode === "longtext";
+  if(isLongtext && longtextExamRun){
+    if(!examRefCache){
+      examRefCache = { idx: [], ch: [] };
+      chars.forEach((el, i) => {
+        if(!isExamBlankChar(el)){
+          examRefCache.idx.push(i);
+          examRefCache.ch.push(el.textContent);
+        }
+      });
+    }
+    const prog = alignExamProgress([...typed.replace(/\s/g, "")], examRefCache.ch);
+    const wrongSet = new Set(prog.wrong.map(w => examRefCache.idx[w]));
+    const idx = prog.p < examRefCache.idx.length ? examRefCache.idx[prog.p] : chars.length;
+    for(let i = 0; i < idx; i++) chars[i].classList.add(wrongSet.has(i) ? "wrong" : "done");
+    if(idx < chars.length) chars[idx].classList.add("current");
+    examCursorIndex = idx;
+    longtextInputEl.setAttribute("enterkeyhint", "enter");
+    if(currentWord.length - idx < LONGTEXT_EXAM_MARGIN_CHARS){
+      extendExamText();
+      return;
+    }
+    scrollLongtextToCursor();
+    return;
+  }
   let stillCorrect = true;
   chars.forEach((el, i) => {
     if(stillCorrect && i < typed.length && typed[i] === currentWord[i]){
@@ -5349,18 +5650,25 @@ function updateProgressHighlight(typed){
 }
 
 function nextWord(){
-  const picked = pickWord();
-  if(currentMode === "longtext"){
-    currentLongtextSegments = insertLongtextBreaks(parseRubyText(picked));
-    currentWord = currentLongtextSegments.map(seg => seg.base).join("");
+  const examLongtext = currentMode === "longtext" && longtextExamRun;
+  if(examLongtext){
+    currentLongtextSegments = [];
+    appendExamPassages(LONGTEXT_EXAM_INITIAL_CHARS);
   }else{
-    currentWord = picked;
+    const picked = pickWord();
+    if(currentMode === "longtext"){
+      currentLongtextSegments = insertLongtextBreaks(parseRubyText(picked));
+      currentWord = currentLongtextSegments.map(seg => seg.base).join("");
+    }else{
+      currentWord = picked;
+    }
   }
   renderWord();
   inputEl.value = "";
   inputEl.classList.remove("shake");
   resetHintLabel();
   fitSpacerToViewport();
+  if(examLongtext) updateProgressHighlight("");
 }
 
 async function startGame(){
@@ -5471,6 +5779,7 @@ function endGame(isNormalEnd){
     resultEl.classList.add("visible");
     setFriendRematchUi(false);
     resultEl.classList.toggle("longtext-result", wasLongtext);
+    resultEl.classList.toggle("lt-exam", wasLongtext && longtextExamRun);
     if(wasLongtext){
       renderLongtextResult();
       return;
@@ -5560,7 +5869,7 @@ function shakeInput(){
   el.addEventListener("keydown", (e) => {
     if(e.key !== "Enter") return;
     if(isComposing || e.isComposing || e.keyCode === 229) return;
-    if(currentMode === "longtext" && !isOnlineMode && isLongtextNewlineExpected(el.value)) return;
+    if(currentMode === "longtext" && !isOnlineMode && (longtextExamRun || isLongtextNewlineExpected(el.value))) return;
     e.preventDefault();
     submitTextboxAnswer();
   });
@@ -5583,11 +5892,13 @@ function submitTextboxAnswer(){
       longtextStats.ng++;
       hintLabelEl.textContent = describeLongtextMismatch(typed);
       shakeInput();
+      typeFx("miss");
       playSound(incorrectSoundEl);
       return;
     }
     longtextStats.ok++;
     longtextStats.chars += currentWord.length;
+    typeFx("word");
     playSound(correctSoundEl);
     nextWord();
     return;
@@ -5598,6 +5909,7 @@ function submitTextboxAnswer(){
     ghostRecMiss();
     hintLabelEl.textContent = "まだ違います";
     shakeInput();
+    typeFx("miss");
     playSound(incorrectSoundEl);
     return;
   }
@@ -5606,6 +5918,7 @@ function submitTextboxAnswer(){
   ghostRecWord();
   totalCharsTyped += currentWord.length;
   scoreLabelEl.textContent = `せいかい ${score} もん`;
+  typeFx("word");
   playSound(correctSoundEl);
   nextWord();
 }
