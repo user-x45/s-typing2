@@ -275,9 +275,6 @@
   .about-section h3{font-size:13px;font-weight:700;color:var(--ink);margin:16px 0 4px;}
   .about-section p{margin:0 0 8px;}
   .noscript-message{max-width:640px;margin:40px auto;padding:0 16px;line-height:1.8;}
-  .official-x-banner{display:flex;justify-content:center;margin:18px 0 14px;}
-  .official-x-link{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:#000;border:1px solid #fff;border-radius:4px;font-size:13px;font-weight:700;color:#fff;text-decoration:none;}
-  .official-x-link:hover{opacity:0.85;}
   .site-footer-links{display:flex;justify-content:center;gap:16px;margin-top:16px;}
   .site-footer-links a{font-size:11px;color:var(--ink-soft);text-decoration:underline;}
   .site-footer-links a:hover{color:var(--accent);}
@@ -312,8 +309,8 @@
   .auth-tab{flex:1;padding:9px 0;background:transparent;border:none;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;}
   .auth-tab.active{background:var(--accent);color:var(--accent-ink);}
   .auth-label{display:block;text-align:left;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;}
-  .auth-box input[type="text"],.auth-box input[type="password"]{width:100%;padding:10px 12px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:16px;color:var(--ink);margin-bottom:6px;}
-  .auth-box input[type="text"]:focus,.auth-box input[type="password"]:focus{outline:none;border-color:var(--accent);}
+  .auth-box input[type="text"],.auth-box input[type="email"],.auth-box input[type="password"]{width:100%;padding:10px 12px;background:var(--sheet);border:1.5px solid var(--ink-soft);border-radius:4px;font-size:16px;color:var(--ink);margin-bottom:6px;}
+  .auth-box input[type="text"]:focus,.auth-box input[type="email"]:focus,.auth-box input[type="password"]:focus{outline:none;border-color:var(--accent);}
   .auth-box input:disabled{opacity:0.6;}
   .auth-hint{text-align:left;font-size:11px;line-height:1.6;color:var(--ink-soft);margin:0 0 14px;}
   .auth-show-password{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);margin:0 0 14px;cursor:pointer;}
@@ -329,7 +326,7 @@
   .auth-box .login-select-desc{margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.015),16px);}
   .auth-box .auth-tabs{margin-bottom:clamp(8px,calc(var(--auth-h,700px) * 0.018),16px);}
   .auth-box .auth-label{margin-bottom:clamp(3px,calc(var(--auth-h,700px) * 0.006),6px);}
-  .auth-box input[type="text"],.auth-box input[type="password"]{padding:clamp(7px,calc(var(--auth-h,700px) * 0.013),10px) 12px;margin-bottom:clamp(4px,calc(var(--auth-h,700px) * 0.008),6px);}
+  .auth-box input[type="text"],.auth-box input[type="email"],.auth-box input[type="password"]{padding:clamp(7px,calc(var(--auth-h,700px) * 0.013),10px) 12px;margin-bottom:clamp(4px,calc(var(--auth-h,700px) * 0.008),6px);}
   .auth-box .auth-hint{margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.012),14px);}
   .auth-box .auth-show-password{margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.012),14px);}
   .auth-box .auth-status{min-height:1.4em;margin-bottom:clamp(6px,calc(var(--auth-h,700px) * 0.012),12px);}
@@ -338,6 +335,8 @@
   .auth-overlay.auth-short .login-select-desc{display:none;}
   .auth-overlay.auth-tiny .auth-actions{flex-direction:row;justify-content:center;flex-wrap:wrap;}
   .auth-overlay.auth-tiny .auth-hint{font-size:10px;line-height:1.4;}
+  .auth-box #auth-submit-btn{display:block;margin:0 auto 4px;}
+  .auth-divider{font-size:12px;color:var(--ink-soft);margin:14px 0 10px;padding-top:12px;border-top:1px solid var(--rule);}
   .login-provider-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;}
   .login-provider-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 8px;border:1.5px solid transparent;border-radius:4px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;transition:opacity 0.15s ease;}
   .login-provider-btn i{font-size:20px;}
@@ -476,13 +475,15 @@
 
   .setup.longtext-mode .start-btn.online-btn,.setup.longtext-mode .ranking-box,.setup.longtext-mode .setup-high-score{display:none !important;}
   .setup.longtext-mode .start-row{grid-template-columns:1fr;}
-  .longtext-note{display:none;margin:0 0 16px;padding:12px 14px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;font-size:13px;line-height:1.7;color:var(--ink);}
-  .setup.longtext-mode .longtext-note{display:block;}
   .news-banner{position:relative;margin-bottom:18px;padding:14px 40px 14px 16px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;}
   .news-title{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:6px;}
   .news-text{font-size:13px;line-height:1.7;color:var(--ink);}
   .news-close{position:absolute;top:6px;right:8px;width:28px;height:28px;background:none;border:none;font-size:20px;line-height:1;color:var(--ink-soft);cursor:pointer;}
   .news-close:hover{color:var(--ink);}
+  .news-try-btn{margin-top:10px;padding:8px 16px;background:transparent;border:1px solid var(--accent);border-radius:4px;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;}
+  .news-try-btn:hover{background:var(--accent);color:var(--accent-ink);}
+  .longtext-note{display:none;margin:0 0 16px;padding:12px 14px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;font-size:13px;line-height:1.7;color:var(--ink);}
+  .setup.longtext-mode .longtext-note{display:block;}
   #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;max-height:5em;text-align:left;font-size:clamp(19px,3vh,27px);font-weight:600;letter-spacing:0.04em;line-height:2.5;word-break:normal;overflow-wrap:anywhere;line-break:strict;}
   #word-display.longtext{overscroll-behavior:contain;}
   #word-display.longtext ruby{ruby-position:over;}
@@ -494,7 +495,7 @@
   #word-display.longtext .char.nl-mark.current{background:var(--accent);color:var(--accent-ink);box-shadow:none;}
   #word-display.longtext .char.current{box-shadow:inset 0 -3px 0 var(--accent);}
   #word-display.longtext .char.wrong{color:var(--ink);text-decoration:underline wavy var(--ink);text-decoration-thickness:2px;text-underline-offset:4px;}
-  .game.longtext .word-frame{text-align:left;}
+  .game.longtext .word-frame{text-align:left;padding-bottom:0;margin-bottom:8px;}
   .game.longtext .timer-track{display:none;}
   #longtext-input{flex:1;min-width:0;width:100%;height:clamp(104px,20vh,170px);padding:12px 16px;font-family:inherit;font-size:clamp(16px,2.6vh,20px);line-height:1.7;font-weight:500;letter-spacing:0.04em;text-align:left;border:1.5px solid var(--ink-soft);border-radius:4px;background:var(--sheet);color:var(--ink);resize:none;transition:border-color 0.15s ease;}
   #longtext-input:focus{border-color:var(--accent);outline:none;}
@@ -520,8 +521,6 @@
   .time-limits-label.spaced{margin-top:14px;}
   .time-limits.exam-on .level-btn[data-limit="0"]{display:none;}
   .game.longtext.exam .submit-btn{display:none !important;}
-  .lt-note{display:none;margin:0 0 22px;font-size:11px;line-height:1.7;color:var(--ink-soft);}
-  .result.longtext-result .lt-note{display:block;}
   .input-mode-note{margin:-6px 0 16px;font-size:12px;line-height:1.6;color:var(--ink-soft);}
   .is-touch #word-display.longtext{white-space:normal;overflow-y:hidden;touch-action:none;overscroll-behavior:contain;font-size:clamp(17px,4.7vw,21px);line-height:2.1;letter-spacing:0.02em;max-height:4.2em;}
   .is-touch #longtext-input{height:clamp(68px,14vh,96px);font-size:16px;padding:8px 12px;line-height:1.5;}
@@ -582,6 +581,14 @@
   .match-intro-side.me .avatar{border-color:var(--accent);}
   .match-intro-name{max-width:100%;font-size:19px;font-weight:900;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .match-intro-vs{flex-shrink:0;font-family:var(--mincho);font-size:30px;font-weight:700;color:var(--accent);}
+  .match-intro-bubble{min-height:34px;max-width:100%;padding:6px 12px;border-radius:14px;border:1px solid var(--rule);font-size:13px;font-weight:700;color:var(--ink);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;}
+  .match-intro-side.me .match-intro-bubble{border-color:var(--accent);}
+  .match-intro-bubble.visible{opacity:1;transform:none;}
+  .match-chat{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px;max-width:340px;margin-left:auto;margin-right:auto;}
+  .match-chat.hidden{display:none;}
+  .match-chat-btn{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;}
+  .match-chat-btn:active{border-color:var(--accent);color:var(--accent);}
+  .match-chat-btn:disabled{opacity:.45;cursor:default;}
   .match-intro-timer{margin-top:24px;font-size:14px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
 
   .player-name-block{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;}
@@ -647,14 +654,11 @@
   .ks-insight,.ks-detail{overflow-wrap:anywhere;}
   .ks-insight{margin:0 0 6px;padding:10px 12px;background:var(--sheet-2);border-left:3px solid var(--accent);border-radius:4px;font-size:12px;line-height:1.8;color:var(--ink);}
   .ks-empty{margin:20px 0;font-size:13px;line-height:1.8;color:var(--ink-soft);text-align:center;}
-  .match-intro-bubble{min-height:34px;max-width:100%;padding:6px 12px;border-radius:14px;border:1px solid var(--rule);font-size:13px;font-weight:700;color:var(--ink);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;}
-  .match-intro-side.me .match-intro-bubble{border-color:var(--accent);}
-  .match-intro-bubble.visible{opacity:1;transform:none;}
-  .match-chat{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px;max-width:340px;margin-left:auto;margin-right:auto;}
-  .match-chat.hidden{display:none;}
-  .match-chat-btn{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;}
-  .match-chat-btn:active{border-color:var(--accent);color:var(--accent);}
-  .match-chat-btn:disabled{opacity:.45;cursor:default;}
+
+  #login-select-overlay .auth-box{height:min(560px,calc(100vh - 24px));height:min(560px,calc(100dvh - 24px));max-height:none;box-sizing:border-box;}
+  #login-select-overlay .auth-scroll{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;scrollbar-gutter:stable;}
+  #login-select-overlay .auth-actions{flex:none;}
+  .auth-box .auth-warning{font-size:12px;line-height:1.5;padding:6px 10px;margin:0 0 8px;border-left:4px solid #e0a100;background:rgba(255,200,0,.14);color:var(--ink);text-align:left;}
 </style>
 </head>
 <body>
@@ -809,7 +813,7 @@
           <p>ひらがなモードでは身近な言葉を、カタカナモードではカタカナ語を練習できます。文章モードでは短い一文を入力するため、実際の文章入力に近い感覚で練習できます。長文モードでは、漢字にふりがなが付いた数十文字〜百数十文字の文章を、テキストボックスにじっくり入力して練習できます（対戦・ランキングはありません）。各モードは文字数に応じて初級・中級・上級に分かれているので、自分に合った難易度を選べます。</p>
 
           <h3>オンライン対戦とフレンド対戦</h3>
-          <p>オンライン対戦では、同じモード・レベルを選んだ相手とリアルタイムでスコアを競えます。フレンド対戦では、招待コードを共有して友達とだけ対戦できます。</p>
+          <p>オンライン対戦では、同じモード・レベルを選んだ相手とリアルタイムでスコアを競えます。フレンド対戦では、招待コードを共有して友達とだけ対戦できます。ログインするとプレイ記録やランキングにも参加できます。</p>
 
           <h3>タイピング上達のコツ</h3>
           <p>最初は速さよりも正確さを意識し、ホームポジション（左手はFDSA、右手はJKL;）に指を置いて、画面を見たまま打つ練習を続けるのが上達への近道です。毎日5分でも続けることで、打鍵の速度とミスの少なさが着実に伸びていきます。</p>
@@ -855,24 +859,6 @@
       <button class="retry-btn" id="friend-menu-back-btn">戻る</button>
     </div>
 
-    <div class="online-status" id="friend-create">
-      <div class="status-title">このコードを友達に伝えてね</div>
-      <div class="friend-code" id="friend-code-label">------</div>
-      <button class="retry-btn friend-copy-btn" id="friend-code-copy-btn">コードをコピー</button>
-      <div class="search-count">相手の参加を待っています…</div>
-      <div class="search-spinner"></div>
-      <button class="retry-btn" id="friend-create-cancel-btn">キャンセル</button>
-    </div>
-
-    <div class="online-status" id="friend-join">
-      <div class="status-title">招待コードを入力してください</div>
-      <input type="text" class="friend-code-input" id="friend-code-input" maxlength="6" autocomplete="off" inputmode="numeric" pattern="[0-9]*" placeholder="コードを入力">
-      <div class="start-row">
-        <button class="start-btn online-btn" id="friend-join-submit-btn">参加する</button>
-      </div>
-      <button class="retry-btn" id="friend-join-cancel-btn">キャンセル</button>
-    </div>
-
     <div class="online-status" id="ghost-menu">
       <div class="status-title">ゴースト対戦</div>
       <div class="ghost-sub" id="ghost-menu-combo"></div>
@@ -900,6 +886,24 @@
       </div>
       <div class="ghost-list" id="ghost-list"></div>
       <button class="retry-btn" id="ghost-menu-back-btn">戻る</button>
+    </div>
+
+    <div class="online-status" id="friend-create">
+      <div class="status-title">このコードを友達に伝えてね</div>
+      <div class="friend-code" id="friend-code-label">------</div>
+      <button class="retry-btn friend-copy-btn" id="friend-code-copy-btn">コードをコピー</button>
+      <div class="search-count">相手の参加を待っています…</div>
+      <div class="search-spinner"></div>
+      <button class="retry-btn" id="friend-create-cancel-btn">キャンセル</button>
+    </div>
+
+    <div class="online-status" id="friend-join">
+      <div class="status-title">招待コードを入力してください</div>
+      <input type="text" class="friend-code-input" id="friend-code-input" maxlength="6" autocomplete="off" inputmode="numeric" pattern="[0-9]*" placeholder="コードを入力">
+      <div class="start-row">
+        <button class="start-btn online-btn" id="friend-join-submit-btn">参加する</button>
+      </div>
+      <button class="retry-btn" id="friend-join-cancel-btn">キャンセル</button>
     </div>
 
     <div class="online-status" id="friend-waiting">
@@ -987,7 +991,6 @@
         <div class="stat-box"><div class="stat-value" id="lt-speed">0</div><div class="stat-label" id="lt-speed-label">文字/分</div></div>
       </div>
       <div class="lt-grade" id="lt-grade"></div>
-      <div class="lt-note">正解率＝正しく確定できた回数 ÷ 確定した回数／速度＝正しく入力できた文字数 ÷ 経過時間</div>
       <button class="retry-btn hidden" id="friend-rematch-btn">同じ相手と再戦</button>
       <button class="retry-btn" id="retry-btn">もう一度</button>
     </div>
@@ -1074,6 +1077,7 @@
     <label class="auth-label" for="auth-id-field">ID</label>
     <input type="text" id="auth-id-field" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="例：taro_123">
     <div class="auth-hint auth-register-only hidden">英語の小文字・数字・_（アンダーバー）で4〜16文字</div>
+    <div class="auth-warning auth-register-only hidden">ご注意：IDで登録した場合、IDやパスワードを忘れるとログインできなくなります（再設定はできません）。</div>
     <label class="auth-label" for="auth-password-field">パスワード</label>
     <input type="password" id="auth-password-field" maxlength="64" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
     <div class="auth-hint auth-register-only hidden">8文字以上で、大文字・小文字・数字のうち2種類以上を組み合わせてください</div>
@@ -1141,8 +1145,6 @@ let nameInputCallback = null;
 const guestImportRowEl = document.getElementById("guest-import-row");
 const guestImportCheckEl = document.getElementById("guest-import-check");
 let nameInputBusy = false;
-let opponentAvatar = "";
-let opponentTitle = "";
 
 function normalizePlayerName(raw){
   const trimmed = (raw || "").trim().slice(0, 6);
@@ -1488,6 +1490,7 @@ const playRecordsListEl = document.getElementById("play-records-list");
 
 const PLAY_RECORD_TYPE_LABELS = { online: "オンライン対戦", friend: "フレンド対戦", ghost: "ゴースト対戦" };
 const PLAY_RECORD_RESULT_LABELS = { win: "しょうり", lose: "はいせん", draw: "ひきわけ" };
+
 function getGuestPlayRecords(){
   try{
     const raw = localStorage.getItem(GUEST_PLAY_RECORDS_KEY);
@@ -1707,6 +1710,10 @@ const TITLES = [
 
 let titleState = { owned: [0], selected: 0, counts: {} };
 
+function isLoggedInNow(){
+  return !logoutBtnEl.classList.contains("hidden");
+}
+
 const COUNT_KEY_RE = /^[a-z0-9_]{1,40}$/;
 
 function normalizeTitleState(raw){
@@ -1739,10 +1746,6 @@ function loadGuestTitles(){
   }catch(e){
     return normalizeTitleState(null);
   }
-}
-
-function isLoggedInNow(){
-  return !logoutBtnEl.classList.contains("hidden");
 }
 
 async function persistTitleState(){
@@ -2339,16 +2342,17 @@ document.getElementById("keystats-close-btn").addEventListener("click", () => {
   keystatsOverlayEl.classList.remove("visible");
 });
 
+const SESSION_TOKEN_KEY = "sessionToken";
 const GUEST_NAME_KEY = "guestPlayerName";
 const GUEST_AVATAR_KEY = "guestAvatar";
 const GUEST_INPUT_MODE_KEY = "guestInputMode";
 const SHOW_ROMAJI_KEY = "showRomaji";
 const SHOW_HIRAGANA_KEY = "showHiragana";
 const ROMAJI_UPPERCASE_KEY = "romajiUppercase";
-const SHOW_KEYBOARD_KEY = "showKeyboard";
 const GUEST_PLAY_RECORDS_KEY = "guestPlayRecords";
+const SHOW_KEYBOARD_KEY = "showKeyboard";
 const PLAY_RECORD_MAX = 20;
-const SESSION_TOKEN_KEY = "sessionToken";
+const currentPlayerLabelEl = document.getElementById("current-player-label");
 const logoutBtnEl = document.getElementById("logout-btn");
 const loginOpenBtnEl = document.getElementById("login-open-btn");
 const loginSelectOverlayEl = document.getElementById("login-select-overlay");
@@ -2361,7 +2365,6 @@ const authShowPasswordEl = document.getElementById("auth-show-password");
 const authPasswordConfirmFieldEl = document.getElementById("auth-password-confirm-field");
 const authStatusEl = document.getElementById("auth-status");
 const authSubmitBtnEl = document.getElementById("auth-submit-btn");
-const currentPlayerLabelEl = document.getElementById("current-player-label");
 const editNameBtnEl = document.getElementById("edit-name-btn");
 const currentAvatarHolderEl = document.getElementById("current-avatar-holder");
 const editAvatarBtnEl = document.getElementById("edit-avatar-btn");
@@ -2375,7 +2378,6 @@ const avatarCancelBtnEl = document.getElementById("avatar-cancel-btn");
 const avatarSaveBtnEl = document.getElementById("avatar-save-btn");
 const menuToggleBtnEl = document.getElementById("menu-toggle-btn");
 const menuAuthPanelEl = document.getElementById("menu-auth-panel");
-
 menuToggleBtnEl.addEventListener("click", () => {
   menuAuthPanelEl.classList.toggle("hidden");
 });
@@ -2389,8 +2391,8 @@ function nameErrorMessage(data, fallback){
 editNameBtnEl.addEventListener("click", () => {
   const prefill = currentPlayerName || "";
   showNameInputModal(async (name) => {
-    let data;
     const isLoggedIn = !logoutBtnEl.classList.contains("hidden");
+    let data;
     try{
       const body = isLoggedIn
         ? { action: "setName", token: getSessionToken(), name }
@@ -2417,7 +2419,6 @@ editNameBtnEl.addEventListener("click", () => {
     return { ok: true };
   }, prefill);
 });
-
 
 const LOCK_ICON_SVG = '<svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="currentColor"/></svg>';
 
@@ -2537,6 +2538,10 @@ let currentPlayerName = null;
 let currentPlayerAvatar = avatarToString(DEFAULT_AVATARS[0]);
 let serverHighScores = null;
 
+function getPlayerName(){
+  return currentPlayerName;
+}
+
 function getSessionToken(){
   try{ return localStorage.getItem(SESSION_TOKEN_KEY); }catch(e){ return null; }
 }
@@ -2582,10 +2587,6 @@ function clearSessionToken(){
   try{ localStorage.removeItem(ACCOUNT_UID_KEY); }catch(e){}
 }
 
-function getPlayerName(){
-  return currentPlayerName;
-}
-
 function updatePlayerNameLabel(){
   currentPlayerLabelEl.textContent = currentPlayerName ? currentPlayerName : "";
   currentAvatarHolderEl.innerHTML = avatarHtml(currentPlayerAvatar, 38);
@@ -2598,7 +2599,7 @@ function getPlayerAvatar(){
 
 function loadGuestAvatar(){
   let stored = null;
-  try{ stored = localStorage.getItem(GUEST_AVATAR_KEY); }catch(e){}
+try{ stored = localStorage.getItem(GUEST_AVATAR_KEY); }catch(e){}
   return parseAvatar(stored) ? stored : null;
 }
 
@@ -2642,34 +2643,47 @@ async function showLoggedInUi(name, token, inputModeFromAccount, displaySettings
   updatePlayerNameLabel();
   updateSetupHighScore();
   loginOpenBtnEl.classList.add("hidden");
+  logoutBtnEl.classList.remove("hidden");
   applyInputMode(inputModeFromAccount || "realtime");
   applyDisplaySettings(displaySettingsFromAccount || getGuestDisplaySettings());
 }
 
 function showLoggedOutUi(){
-  serverHighScores = null;
-  loginOpenBtnEl.classList.remove("hidden");
-  logoutBtnEl.classList.add("hidden");
   currentPlayerName = localStorage.getItem(GUEST_NAME_KEY) || "GUEST";
   currentPlayerAvatar = loadGuestAvatar() || avatarToString(DEFAULT_AVATARS[0]);
+  serverHighScores = null;
   titleState = loadGuestTitles();
   updatePlayerNameLabel();
   updateSetupHighScore();
+  loginOpenBtnEl.classList.remove("hidden");
+  logoutBtnEl.classList.add("hidden");
   applyInputMode(localStorage.getItem(GUEST_INPUT_MODE_KEY) || "realtime");
   applyDisplaySettings(getGuestDisplaySettings());
 }
 
-const appLoadingOverlayEl = document.getElementById("app-loading-overlay");
-let appLoadingCount = 1;
-
-function showAppLoadingOverlay(){
-  appLoadingCount++;
-  appLoadingOverlayEl.classList.remove("hidden");
-}
-
-function hideAppLoadingOverlay(){
-  appLoadingCount = Math.max(0, appLoadingCount - 1);
-  if(appLoadingCount === 0) appLoadingOverlayEl.classList.add("hidden");
+async function verifySession(){
+  const token = getSessionToken();
+  if(!token){
+    showLoggedOutUi();
+    return;
+  }
+  try{
+    const res = await fetch(`${RANKING_API_URL}/auth`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "verify", token })
+    });
+    const data = await res.json();
+    if(data.valid){
+      if(!localStorage.getItem(ACCOUNT_UID_KEY)) await adoptAccountScope(token, true, data.uid);
+      await showLoggedInUi(data.name, token, data.inputMode, data.displaySettings, data.avatar, data.titles);
+    } else {
+      clearSessionToken();
+      showLoggedOutUi();
+    }
+  }catch(e){
+    showLoggedOutUi();
+  }
 }
 
 let authMode = "login";
@@ -2809,26 +2823,6 @@ async function postAuth(body){
   return data;
 }
 
-async function verifySession(){
-  const token = getSessionToken();
-  if(!token){
-    showLoggedOutUi();
-    return;
-  }
-  try{
-    const data = await postAuth({ action: "verify", token });
-    if(data.valid){
-      if(!localStorage.getItem(ACCOUNT_UID_KEY)) await adoptAccountScope(token, true, data.uid);
-      await showLoggedInUi(data.name, token, data.inputMode, data.displaySettings, data.avatar, data.titles);
-    } else {
-      clearSessionToken();
-      showLoggedOutUi();
-    }
-  }catch(e){
-    showLoggedOutUi();
-  }
-}
-
 async function submitAuth(){
   if(authBusy) return;
   const id = authIdFieldEl.value.trim();
@@ -2947,6 +2941,19 @@ logoutBtnEl.addEventListener("click", () => {
     }).catch(() => {});
   }
 });
+
+const appLoadingOverlayEl = document.getElementById("app-loading-overlay");
+let appLoadingCount = 1;
+
+function showAppLoadingOverlay(){
+  appLoadingCount++;
+  appLoadingOverlayEl.classList.remove("hidden");
+}
+
+function hideAppLoadingOverlay(){
+  appLoadingCount = Math.max(0, appLoadingCount - 1);
+  if(appLoadingCount === 0) appLoadingOverlayEl.classList.add("hidden");
+}
 
 window.addEventListener("load", async () => {
   const sessionLoadPromise = currentPlayerName ? Promise.resolve() : verifySession();
@@ -3177,20 +3184,33 @@ function scrollLongtextToCursor(){
   if(!wordDisplayEl.classList.contains("longtext")) return;
   wordDisplayEl.style.maxHeight = "none";
   wordDisplayEl.style.height = "auto";
+  wordDisplayEl.style.clipPath = "";
+  let spacer = wordDisplayEl.querySelector(".lt-spacer");
+  if(!spacer){
+    spacer = document.createElement("div");
+    spacer.className = "lt-spacer";
+    spacer.setAttribute("aria-hidden", "true");
+    wordDisplayEl.appendChild(spacer);
+  }
+  spacer.style.height = "0px";
   if(!ltLinesCache) ltLinesCache = measureLongtextLines();
   const lines = ltLinesCache;
+  const pad = 4;
   const visibleLines = IS_TOUCH_DEVICE ? 3 : 5;
   if(lines.length <= visibleLines){
     wordDisplayEl.scrollTop = 0;
+    if(lines.length > 0) wordDisplayEl.style.height = `${Math.ceil(lines[lines.length - 1].bottom + pad)}px`;
     return;
   }
-  const pad = 4;
+  const last = lines.length - 1;
   const startOf = (k) => k > 0 ? lines[k - 1].bottom : 0;
+  const needed = (k) => lines[Math.min(k + visibleLines - 1, last)].bottom + pad - startOf(k);
   let maxHeight = 0;
-  for(let k = 0; k + visibleLines - 1 < lines.length; k++){
-    maxHeight = Math.max(maxHeight, lines[k + visibleLines - 1].bottom + pad - startOf(k));
+  for(let k = 0; k <= last; k++){
+    maxHeight = Math.max(maxHeight, needed(k));
   }
   wordDisplayEl.style.height = `${Math.ceil(maxHeight)}px`;
+  spacer.style.height = `${Math.ceil(maxHeight)}px`;
   const chars = wordDisplayEl.querySelectorAll(".char");
   let idx;
   if(longtextExamRun && examCursorIndex >= 0){
@@ -3204,8 +3224,9 @@ function scrollLongtextToCursor(){
   for(let k = 0; k < lines.length; k++){
     if(lines[k].first <= idx) cur = k;
   }
-  const first = Math.min(Math.max(0, cur - 1), lines.length - visibleLines);
-  wordDisplayEl.scrollTop = startOf(first);
+  wordDisplayEl.scrollTop = startOf(cur);
+  const hidden = Math.floor(maxHeight - needed(cur));
+  if(hidden > 0) wordDisplayEl.style.clipPath = `inset(0 0 ${hidden}px 0)`;
 }
 
 function updateLongtextSetupUI(){
@@ -3351,7 +3372,6 @@ function renderLongtextExamResult(){
   const gradeEl = document.getElementById("lt-grade");
   gradeEl.innerHTML = `判定：${longtextGradeLabel(speed)}<small>正味文字数（入力文字数−誤字数）÷時間で判定します。級の基準はこのサイト独自の目安です。</small>`;
   resultSubEl.textContent = `長文・${levelLabels[currentLevel]} ／ 検定形式 ／ 制限時間 ${limitLabel}`;
-  updateResultShareLinks(`シンプルタイピングで長文（検定形式）・${levelLabels[currentLevel]}をプレイして、正味${speed}文字/分、誤字${r.errors}でした！`);
   rollTitleDrop({ mode: "longtext", level: currentLevel, accuracy, speed, miss: r.errors, chars: r.net });
 }
 
@@ -3484,9 +3504,9 @@ const ghostListTitleEl = document.getElementById("ghost-list-title");
 const ghostFilterNameEl = document.getElementById("ghost-filter-name");
 const ghostFilterSortEl = document.getElementById("ghost-filter-sort");
 const ghostFilterMinEl = document.getElementById("ghost-filter-min");
-const friendCodeLabelEl = document.getElementById("friend-code-label");
 const matchIntroTitleEl = document.getElementById("match-intro-title");
 const matchIntroGhostInfoEl = document.getElementById("match-intro-ghost-info");
+const friendCodeLabelEl = document.getElementById("friend-code-label");
 const friendCodeInputEl = document.getElementById("friend-code-input");
 friendCodeInputEl.addEventListener("input", () => {
   friendCodeInputEl.value = friendCodeInputEl.value.replace(/[^0-9]/g, "");
@@ -3742,11 +3762,16 @@ async function fetchWithRetry(url, options, attempts){
   return null;
 }
 
+
 async function submitScoreToRanking(score, mode, level, name){
   const res = await fetchWithRetry(`${RANKING_API_URL}/ranking?mode=${mode}&level=${level}&force=normal`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(Object.assign({ score, name, token: getSessionToken() }, isLoggedInNow() ? {} : { gid: getGhostGuestId() }))
+    body: JSON.stringify(Object.assign({
+      score,
+      name,
+      token: getSessionToken()
+    }, isLoggedInNow() ? {} : { gid: getGhostGuestId() }))
   }, 1);
   if(!res){
     showRankingError();
@@ -3829,6 +3854,8 @@ let ghostMiss = 0;
 let matchId = null;
 let myRole = null;
 let opponentName = "";
+let opponentAvatar = "";
+let opponentTitle = "";
 let isOnlineMode = false;
 let onlineWordDeck = [];
 let onlineIndex = 0;
@@ -5247,6 +5274,7 @@ async function beginOnlineMatch(){
   onlineMiss = 0;
   onlineChars = 0;
   opponentScore = 0;
+  ghostMiss = 0;
   onlineTimeLeft = 100;
   gameEl.classList.add("visible");
   headerEl.classList.add("hidden");
@@ -5822,7 +5850,6 @@ function handleRealtimeKey(key){
     setupRealtimeWord();
     if(!typingText) return "unmatch";
   }
-
   let result;
   let expectedKey = "";
   try{
@@ -5970,7 +5997,7 @@ async function startGame(){
   const runId = ++soloRunId;
   primeKeyboard();
   const isLongtext = currentMode === "longtext";
-  if(!isLongtext) logPlay(currentMode, currentLevel, "solo", "");
+  logPlay(currentMode, currentLevel, "solo", "");
   showAppLoadingOverlay();
   if(isLongtext){
     try{
@@ -6137,7 +6164,6 @@ function shakeInput(){
 }
 
 
-
 [standardInputEl, longtextInputEl].forEach(el => {
   el.addEventListener("compositionstart", () => { isComposing = true; });
   el.addEventListener("compositionend", () => {
@@ -6225,6 +6251,7 @@ document.addEventListener("visibilitychange", () => {
     cancelFriend();
   } else if(matchIntroEl.classList.contains("visible")){
     cancelMatchIntro();
+    if(ws){ ws.close(); ws = null; }
     friendRole = null;
     ghostMatch = null;
     setupEl.classList.remove("hidden");
@@ -6260,11 +6287,11 @@ let presenceLastSent = "";
 function computePresenceState(){
   let activity = "idle";
   if(gameEl.classList.contains("visible")){
-    activity = isOnlineMode ? (ghostMatch ? "solo" : friendRole ? "friend" : "online") : "solo";
+    activity = isOnlineMode ? (ghostMatch ? "ghost" : friendRole ? "friend" : "online") : "solo";
   } else if(matchIntroEl.classList.contains("visible")){
-    activity = ghostMatch ? "solo" : friendRole ? "friend" : "online";
+    activity = ghostMatch ? "ghost" : friendRole ? "friend" : "online";
   } else if(countdownEl.classList.contains("visible")){
-    activity = ws ? (friendRole ? "friend" : "online") : "solo";
+    activity = ghostMatch ? "ghost" : ws ? (friendRole ? "friend" : "online") : "solo";
   } else if(
     searchingEl.classList.contains("visible") ||
     lobbySearch ||
